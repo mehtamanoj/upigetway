@@ -197,9 +197,15 @@ JS;
             $result = $services->sbiLogin($login['username'], $login['password']);
             $data['upi_id'] = $result['upi_id'];
             $credentials = $result['credentials'];
+        } elseif ($provider === 'googlepay') {
+            $extra = $request->validate([
+                'merchantId' => ['nullable', 'string', 'max:80'],
+                'cookie' => ['nullable', 'string', 'max:20000'],
+            ]);
+            $credentials = $services->verifyConnection($provider, $extra);
         } else {
             $fields = match ($provider) {
-                'googlepay' => ['merchantId', 'cookie'], 'mobikwik' => ['Authorization'], default => [],
+                'mobikwik' => ['Authorization'], default => [],
             };
             $rules = array_fill_keys($fields, ['required', 'string', 'max:10000']);
             $credentials = $services->verifyConnection($provider, $request->validate($rules));

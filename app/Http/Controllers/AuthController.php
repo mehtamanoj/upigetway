@@ -17,7 +17,7 @@ class AuthController extends Controller
         if (! $user || ! Hash::check($data['password'], $user->password) || $user->acc_ban === 'on') {
             throw ValidationException::withMessages(['mobile' => 'Unable to sign in with those details.']);
         }
-        Auth::login($user);
+        Auth::login($user, $request->boolean('remember'));
         $user->update(['acc_lock' => 0]);
         $request->session()->regenerate();
         return redirect()->intended(route('dashboard'));
@@ -29,6 +29,7 @@ class AuthController extends Controller
             'email' => ['required', 'email', 'max:255', 'unique:users'], 'company' => ['nullable', 'string', 'max:255'],
             'password' => ['required', 'confirmed', PasswordRule::min(8)],
         ]);
+        $data['company'] = $data['company'] ?? '';
         $user = User::create($data + ['role' => 'User', 'user_token' => Str::random(64), 'callback_secret' => Str::random(64), 'expiry' => now()->addDays(30)->toDateString()]);
         Auth::login($user);
         $request->session()->regenerate();

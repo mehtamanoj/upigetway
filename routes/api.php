@@ -8,5 +8,5 @@ Route::middleware('api.token')->group(function () {
     Route::post('/create-order', [OrderController::class, 'store']);
     Route::post('/check-order-status', [OrderController::class, 'status']);
     Route::post('/instance/events/google-pay', [GooglePayEventController::class, 'store']);
-    Route::get('/instance/verify/google-pay', [GooglePayEventController::class, 'index']);
+    Route::match(['get', 'post'], '/instance/verify/google-pay', [GooglePayEventController::class, 'index']);
 });

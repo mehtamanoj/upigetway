@@ -12,7 +12,7 @@ class OrderController extends Controller
     public function store(Request $request, OrderService $service)
     {
         $order = $service->create($request->user(), $request->validate(\App\Http\Controllers\OrderController::rules()));
-        $amount = rtrim(rtrim(number_format((float) $order->amount, 2, '.', ''), '0'), '.');
+        $amount = rtrim(rtrim(number_format((float) $order->payableAmount(), 2, '.', ''), '0'), '.');
         $note = (string) $order->HDFC_TXNID;
         $payeeVpa = trim((string) $order->payee_vpa);
         if (($order->gateway?->provider ?? '') === 'bharatpe' || preg_match('/^bharatpe/i', $payeeVpa)) {
@@ -33,6 +33,8 @@ class OrderController extends Controller
             'msg' => 'Order Created',
             'data' => [
                 'order_id' => (int) $order->id,
+                'amount' => $order->amount,
+                'payable_amount' => $order->payableAmount(),
                 'payment_url' => route('checkout', $order->link->link_token),
                 'upi_id_hash' => hash('sha256', $payeeVpa),
                 'upi_intent' => [

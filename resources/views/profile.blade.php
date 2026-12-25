@@ -1,6 +1,6 @@
-@extends('layouts.app', ['heading' => 'Profile'])
+@extends('layouts.app', ['heading' => 'Payment Settings', 'subheading' => 'Update account details, checkout theme, callback URL, password, and API token.'])
 @section('content')
-    <div class="grid" style="grid-template-columns: 1fr 1fr;">
+    <div class="grid two-col">
         <section class="card">
             <h2>Account</h2>
             <form method="POST" action="{{ route('profile.update') }}">

@@ -1,6 +1,5 @@
-@extends('layouts.app', ['heading' => 'Transection Report'])
+@extends('layouts.app', ['heading' => 'Payment Report', 'subheading' => ($admin ? 'Platform transactions by date.' : 'Your transactions by date.').' Default range is today.'])
 @section('content')
-    <p class="muted">{{ $admin ? 'Platform transactions by date.' : 'Your transactions by date.' }} Default range is today.</p>
 
     <form class="card" method="GET" action="{{ route('payments.report') }}">
         <div class="row">
@@ -74,7 +73,7 @@
         </article>
     </section>
 
-    <section class="card" style="margin-top: 16px; overflow: auto;">
+    <section class="card table-wrap" style="margin-top: 16px;">
         <table>
             <thead>
                 <tr>

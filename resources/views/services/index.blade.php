@@ -1,7 +1,6 @@
-@extends('layouts.app', ['heading' => 'Connect Merchant'])
+@extends('layouts.app', ['heading' => 'Connect Merchant', 'subheading' => 'Set per-payment amount, daily and monthly collect caps, and a max collect limit, then enable. Same ranges can be used on multiple services; orders rotate between them. When max collect is reached the service disables automatically. Reset clears usage and removes the max collect so you must set a new one before enabling again.'])
 @section('content')
-    <p class="muted">Set per-payment amount (min–max), per day / per month collect caps, and a max collect limit, then enable. Same ranges can be used on multiple services; orders rotate between them. When max collect is reached the service disables automatically — Reset clears usage and removes the max collect so you must set a new one before enabling again.</p>
-    <div class="grid">
+    <div class="grid provider-grid">
         @foreach (config('payments.providers') as $key => $label)
             @php $rows = $connections->get($key, collect()); @endphp
             <article class="card">

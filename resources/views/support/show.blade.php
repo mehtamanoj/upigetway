@@ -1,4 +1,4 @@
-@extends('layouts.app', ['heading' => $ticket->subject])
+@extends('layouts.app', ['heading' => $ticket->subject, 'subheading' => 'Ticket conversation and status.'])
 @section('content')
     <section class="card">
         <p><span class="badge {{ $ticket->status }}">{{ $ticket->status }}</span></p>

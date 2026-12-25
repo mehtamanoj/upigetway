@@ -1,4 +1,4 @@
-@extends('layouts.app', ['heading' => 'Connect '.config('payments.providers.'.$provider)])
+@extends('layouts.app', ['heading' => 'Connect '.config('payments.providers.'.$provider), 'subheading' => 'Connect this merchant account so Paynorr can generate dynamic QR payments.'])
 @section('content')
     <section class="card" style="max-width: 560px;">
         @if ($provider === 'bharatpe')
@@ -61,7 +61,7 @@
                 <input id="phone" name="phone" inputmode="numeric" maxlength="10" value="{{ old('phone') }}" required>
                 @if (! in_array($provider, ['freecharge', 'sbi']))
                     <label for="upi_id">UPI ID</label>
-                    <input id="upi_id" name="upi_id" value="{{ old('upi_id') }}" required>
+                    <input id="upi_id" name="upi_id" value="{{ old('upi_id') }}" @if ($provider === 'googlepay') placeholder="9876543210-1@okaxis" @endif required>
                 @endif
                 @if ($provider === 'sbi')
                     <label for="username">Username</label>
@@ -69,10 +69,11 @@
                     <label for="password">Password</label>
                     <input id="password" name="password" type="password" required>
                 @elseif ($provider === 'googlepay')
-                    <label for="merchantId">Merchant ID</label>
-                    <input id="merchantId" name="merchantId" value="{{ old('merchantId') }}" required>
-                    <label for="cookie">Cookie</label>
-                    <textarea id="cookie" name="cookie" required>{{ old('cookie') }}</textarea>
+                    <p class="muted">Customers pay this Google Pay UPI ID. After payment, post the Axis Bank credit SMS to <code>/api/instance/events/google-pay</code> with your API token. Checkout then confirms by UTR, or automatically when only one unused credit matches the QR amount.</p>
+                    <label for="merchantId">Merchant ID (optional)</label>
+                    <input id="merchantId" name="merchantId" value="{{ old('merchantId') }}">
+                    <label for="cookie">Cookie (optional)</label>
+                    <textarea id="cookie" name="cookie" placeholder="Not required. Google Pay confirmation uses the credit SMS and UTR.">{{ old('cookie') }}</textarea>
                 @elseif ($provider === 'mobikwik')
                     <label for="Authorization">Authorization</label>
                     <textarea id="Authorization" name="Authorization" required>{{ old('Authorization') }}</textarea>

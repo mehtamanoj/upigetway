@@ -1,6 +1,6 @@
-@extends('layouts.app', ['heading' => 'Payout review'])
+@extends('layouts.app', ['heading' => 'Payouts', 'subheading' => 'Review merchant payout requests.'])
 @section('content')
-    <section class="card" style="overflow: auto;">
+    <section class="card table-wrap">
         <table>
             <thead><tr><th>Merchant</th><th>Amount</th><th>Status</th><th>Requested</th><th></th></tr></thead>
             <tbody>

@@ -36,7 +36,10 @@ class GatewayConnection extends Model
         $phone = preg_replace('/\D/', '', (string) $phone);
         $identity = match ($provider) {
             'paytm' => 'mid:'.strtoupper(trim((string) ($credentials['MID'] ?? ''))),
-            'bharatpe', 'googlepay' => 'merchant:'.trim((string) ($credentials['merchantId'] ?? '')),
+            'bharatpe' => 'merchant:'.trim((string) ($credentials['merchantId'] ?? '')),
+            'googlepay' => trim((string) ($credentials['merchantId'] ?? '')) !== ''
+                ? 'merchant:'.trim((string) $credentials['merchantId'])
+                : 'upi:'.strtolower(trim((string) $upi)),
             'sbi' => 'user:'.strtolower(trim((string) ($credentials['username'] ?? ''))),
             'mobikwik' => 'auth:'.hash('sha256', trim((string) ($credentials['Authorization'] ?? ''))),
             'phonepe' => 'phone:'.$phone.':'.trim((string) ($credentials['groupValue'] ?? '')),

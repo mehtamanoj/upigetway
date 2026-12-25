@@ -1,4 +1,4 @@
-@extends('layouts.app', ['heading' => 'Verify '.config('payments.providers.'.$provider)])
+@extends('layouts.app', ['heading' => 'Verify '.config('payments.providers.'.$provider), 'subheading' => 'Enter the OTP to finish connecting this merchant account.'])
 @section('content')
     <section class="card" style="max-width: 420px;">
         <form method="POST" action="{{ route('services.verify', $provider) }}">

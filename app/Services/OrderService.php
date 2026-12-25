@@ -49,8 +49,10 @@ class OrderService
             }
             // UPI tn/tr comment: datetime-based unique id (also stored as Paytm match reference).
             $ref = $this->uniqueTxnComment();
+            $payable = $this->uniquePayableAmount($gateway, $amount);
             $order = $user->orders()->create([
                 'order_id' => $data['order_id'], 'user_token' => $user->user_token, 'amount' => $amount,
+                'payable_amount' => $payable,
                 'customer_mobile' => $data['customer_mobile'], 'customer_name' => $data['customer_name'] ?? null,
                 'redirect_url' => $data['redirect_url'] ?? '', 'remark1' => $data['remark1'] ?? '', 'remark2' => $data['remark2'] ?? '',
                 'status' => 'PENDING', 'method' => strtoupper($gateway->provider), 'gateway_id' => $gateway->id,
@@ -181,6 +183,52 @@ class OrderService
         }
 
         return $gateways->get(($index + 1) % $gateways->count());
+    }
+
+    /**
+     * Keep the requested amount on the order. For BharatPe and Google Pay, give each pending
+     * order a unique QR amount so same-value payments cannot confirm the wrong order.
+     */
+    private function uniquePayableAmount(GatewayConnection $gateway, string $amount): string
+    {
+        if (! in_array($gateway->provider, ['bharatpe', 'googlepay'], true) || ! Schema::hasColumn('orders', 'payable_amount')) {
+            return $amount;
+        }
+
+        $minPaise = 1;
+        try {
+            if ($gateway->min_amount !== null && $gateway->min_amount !== '') {
+                $minPaise = max(1, Money::paiseLoose($gateway->min_amount));
+            }
+        } catch (\InvalidArgumentException) {
+            $minPaise = 1;
+        }
+
+        $used = [];
+        $pending = Order::query()
+            ->where('gateway_id', $gateway->id)
+            ->where('status', 'PENDING')
+            ->lockForUpdate()
+            ->get(['amount', 'payable_amount']);
+        foreach ($pending as $order) {
+            try {
+                $used[Money::paiseLoose($order->payableAmount())] = true;
+            } catch (\InvalidArgumentException) {
+                continue;
+            }
+        }
+
+        $paise = Money::paise($amount);
+        while ($paise >= $minPaise && isset($used[$paise])) {
+            $paise--;
+        }
+        if ($paise < $minPaise) {
+            throw ValidationException::withMessages([
+                'amount' => 'Too many pending payments of ₹'.$amount.' on this service. Wait for one to finish, then try again.',
+            ]);
+        }
+
+        return Money::decimal($paise);
     }
 
     private function payeeVpa(GatewayConnection $gateway): string

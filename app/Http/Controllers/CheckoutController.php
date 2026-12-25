@@ -34,7 +34,10 @@ class CheckoutController extends Controller
         $redirectUrl = $this->returnUrl($order);
         $expiresAt = $link->created_at?->copy()->addSeconds((int) $link->expiry_seconds)->getTimestamp();
         $intent = $this->intent($order, $payeeName);
-        return response()->view('checkout', compact('link', 'order', 'intent', 'payeeName', 'amountLabel', 'redirectUrl', 'expiresAt'))->header('Referrer-Policy', 'no-referrer')->header('Cache-Control', 'no-store');
+        $provider = (string) ($order->gateway?->provider ?? '');
+        $gpayLink = 'tez://upi/pay?'.substr($intent, strlen('upi://pay?'));
+        $needsUtr = in_array($provider, ['googlepay', 'mobikwik'], true);
+        return response()->view('checkout', compact('link', 'order', 'intent', 'payeeName', 'amountLabel', 'redirectUrl', 'expiresAt', 'provider', 'gpayLink', 'needsUtr'))->header('Referrer-Policy', 'no-referrer')->header('Cache-Control', 'no-store');
     }
 
     public function qr(string $token, HdfcService $hdfc)
@@ -102,7 +105,7 @@ class CheckoutController extends Controller
 
     private function amountLabel($order): string
     {
-        $amount = rtrim(rtrim(number_format((float) $order->amount, 2, '.', ''), '0'), '.');
+        $amount = rtrim(rtrim(number_format((float) $order->payableAmount(), 2, '.', ''), '0'), '.');
 
         return $amount === '' ? '0' : $amount;
     }

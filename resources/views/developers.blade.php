@@ -1,4 +1,7 @@
-@extends('layouts.app', ['heading' => 'Developers'])
+@extends('layouts.app', [
+    'heading' => 'API Keys & Webhooks',
+    'subheading' => 'Generate, manage, and reuse API credentials for secure integration with your platform.',
+])
 @section('content')
     @php
         $user = auth()->user();
@@ -6,19 +9,39 @@
         $statusUrl = url('/api/check-order-status');
         $token = $user->user_token;
     @endphp
-    <p class="muted">Create a payment link and check its status with your API token.</p>
     <section class="card">
-        <h2>API token</h2>
-        <p class="token">{{ $token }}</p>
-        <p class="muted">Replace this token from <a href="{{ route('profile.edit') }}">Profile</a>. That form asks for your current password.</p>
-        <h2>Callback URL</h2>
-        <p>{{ $user->callback_url ?: 'Not set' }}</p>
-        <p class="muted">Successful payments are posted to this URL as form fields, including <span class="token">status</span>, <span class="token">order_id</span>, <span class="token">amount</span>, and <span class="token">utr</span>. Save the HTTPS address on <a href="{{ route('profile.edit') }}">Profile</a>.</p>
+        <div class="step">
+            <div class="step-num">1</div>
+            <div>
+                <h2>API Key</h2>
+                <p class="muted">Use this key in create-order and check-status requests. Replace it from Profile if it is exposed.</p>
+                <div class="key-row">
+                    <input class="token-box token" readonly value="{{ $token }}" onclick="this.select()">
+                    <button class="btn" type="button" data-copy="{{ $token }}">Copy API KEY</button>
+                    <a class="btn secondary" href="{{ route('profile.edit') }}">Change Credentials</a>
+                </div>
+            </div>
+        </div>
+        <div class="step">
+            <div class="step-num">2</div>
+            <div>
+                <h2>Webhook URL</h2>
+                <p class="muted">Successful payments are posted to this URL as form fields, including status, order_id, amount, and utr.</p>
+                <div class="key-row">
+                    <div class="token-box">{{ $user->callback_url ?: 'Not set' }}</div>
+                    <a class="btn" href="{{ route('profile.edit') }}">Update Webhook</a>
+                </div>
+            </div>
+        </div>
     </section>
 
     <section class="card" style="margin-top: 16px;">
-        <h2>POST {{ $createUrl }}</h2>
-        <p>Send <span class="token">user_token</span> in the body or as a Bearer token.</p>
+        <div class="card-head">
+            <div>
+                <h2>POST {{ $createUrl }}</h2>
+                <p class="muted">Send user_token in the body or as a Bearer token.</p>
+            </div>
+        </div>
         <table>
             <thead><tr><th>Field</th><th>Required</th><th>Notes</th></tr></thead>
             <tbody>
@@ -64,7 +87,11 @@
     </section>
 
     <section class="card" style="margin-top: 16px;">
-        <h2>POST {{ $statusUrl }}</h2>
+        <div class="card-head">
+            <div>
+                <h2>POST {{ $statusUrl }}</h2>
+            </div>
+        </div>
         <table>
             <thead><tr><th>Field</th><th>Required</th><th>Notes</th></tr></thead>
             <tbody>
@@ -91,5 +118,26 @@
   --header 'Content-Type: application/x-www-form-urlencoded' \
   --data-urlencode 'user_token={{ $token }}' \
   --data-urlencode 'order_id=8787772321800'</pre>
+    </section>
+
+    <section class="card" style="margin-top: 16px;">
+        <div class="card-head">
+            <div>
+                <h2>POST {{ url('/api/instance/events/google-pay') }}</h2>
+                <p class="muted">Forward the Axis Bank Google Pay credit SMS here. Send user_token as a Bearer token or in the body.</p>
+            </div>
+        </div>
+        <table>
+            <thead><tr><th>Field</th><th>Required</th><th>Notes</th></tr></thead>
+            <tbody>
+                <tr><td>user_token</td><td>Yes</td><td>Your API token</td></tr>
+                <tr><td>message</td><td>Yes</td><td>Full SMS text, including amount, payer, 12-digit UTR, and Axis Bank</td></tr>
+            </tbody>
+        </table>
+        <pre class="code">curl --request POST '{{ url('/api/instance/events/google-pay') }}' \
+  --header 'Authorization: Bearer {{ $token }}' \
+  --header 'Content-Type: application/json' \
+  --data '{"message":"INR 100.00 has been received from CUSTOMER by MERCHANT on 25-12-2026 at 08:20 IST with ID 123456789012 in Axis Bank"}'</pre>
+        <p class="muted">List stored credits with GET or POST <span class="token">{{ url('/api/instance/verify/google-pay') }}</span>.</p>
     </section>
 @endsection

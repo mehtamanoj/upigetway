@@ -1,7 +1,7 @@
-@extends('layouts.app', ['heading' => 'Support'])
+@extends('layouts.app', ['heading' => 'Customer Care', 'subheading' => 'Open a ticket and follow replies from the Paynorr team.'])
 @section('content')
     <section class="card" style="max-width: 640px;">
-        <h2>New ticket</h2>
+        <div class="card-head"><h2>New ticket</h2></div>
         <form method="POST" action="{{ route('support.store') }}">
             @csrf
             <label for="subject">Subject</label>
@@ -11,7 +11,7 @@
             <button class="btn" style="margin-top: 16px;">Send</button>
         </form>
     </section>
-    <section class="card" style="margin-top: 16px; overflow: auto;">
+    <section class="card table-wrap" style="margin-top: 16px;">
         <table>
             <thead><tr><th>Subject</th><th>Status</th><th>Opened</th></tr></thead>
             <tbody>

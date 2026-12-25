@@ -1,4 +1,4 @@
-@extends('layouts.app', ['heading' => 'History'])
+@extends('layouts.app', ['heading' => 'Transaction', 'subheading' => 'Search and export orders by amount, order ID, UTR, mobile, status, or date.'])
 @section('content')
     <form class="card" method="GET" action="{{ route('orders.index') }}">
         <div class="row">
@@ -42,7 +42,7 @@
             </div>
         </div>
     </form>
-    <section class="card" style="margin-top: 16px; overflow: auto;">
+    <section class="card table-wrap" style="margin-top: 16px;">
         <table>
             <thead>
                 <tr>

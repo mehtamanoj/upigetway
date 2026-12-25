@@ -1,7 +1,10 @@
-@extends('layouts.app', ['heading' => $order->order_id])
+@extends('layouts.app', ['heading' => $order->order_id, 'subheading' => 'Order details, checkout link, and payment status.'])
 @section('content')
     <section class="card">
         <p>Amount <strong>{{ $order->amount }}</strong> · <span class="badge {{ $order->status }}">{{ $order->status }}</span></p>
+        @if ($order->payableAmount() !== \App\Support\Money::normalize($order->amount))
+            <p class="muted">QR amount ₹{{ $order->payableAmount() }}. The order stays ₹{{ $order->amount }} after payment.</p>
+        @endif
         <p class="muted">Service {{ $order->method }} · Customer {{ $order->customer_name }} {{ $order->customer_mobile }}</p>
         @if ($order->link)
             <p><a href="{{ route('checkout', $order->link->link_token) }}">Open checkout</a></p>

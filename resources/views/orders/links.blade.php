@@ -1,7 +1,7 @@
-@extends('layouts.app', ['heading' => 'Payment links'])
+@extends('layouts.app', ['heading' => 'Payment links', 'subheading' => 'Create a dynamic QR payment link and share it with your customer.'])
 @section('content')
     <section class="card" style="max-width: 720px;">
-        <h2>New link</h2>
+        <div class="card-head"><h2>New link</h2></div>
         <form method="POST" action="{{ route('orders.store') }}">
             @csrf
             <div class="row">
@@ -46,7 +46,7 @@
             <button class="btn" style="margin-top: 16px;">Create link</button>
         </form>
     </section>
-    <section class="card" style="margin-top: 16px; overflow: auto;">
+    <section class="card table-wrap" style="margin-top: 16px;">
         <table>
             <thead><tr><th>Order</th><th>Amount</th><th>Status</th><th>Link</th></tr></thead>
             <tbody>

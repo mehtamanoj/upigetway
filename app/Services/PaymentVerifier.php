@@ -99,9 +99,7 @@ class PaymentVerifier
                 $match = $this->matchBharatPe($order, $c, data_get($data, 'data.transactions', []), $submittedUtr, $bharatpe);
                 break;
             case 'googlepay':
-                if (! $submittedUtr) return $order;
-                $row = DB::table('googlepay_transactions')->where('user_id', $order->user_id)->where('utr', $submittedUtr)->where('paymentTimestamp', '>=', $order->create_date->timestamp - 60)->first();
-                if ($row) $match = ['utr' => $row->utr, 'amount' => $row->amount, 'name' => $row->customer_name];
+                $match = app(\App\Services\Payments\GooglePayService::class)->match($order, $submittedUtr);
                 break;
             case 'freecharge':
                 // Same miniapi.in/api/fc/trans check used by payment6/payment_status.php.
@@ -131,7 +129,8 @@ class PaymentVerifier
                 break;
         }
         if ($match) {
-            try { $sameAmount = Money::paise((string) ($match['amount'] ?? '')) === Money::paise($order->amount); }
+            $expected = in_array($gateway->provider, ['bharatpe', 'googlepay'], true) ? $order->payableAmount() : $order->amount;
+            try { $sameAmount = Money::paiseLoose($match['amount'] ?? null) === Money::paiseLoose($expected); }
             catch (\InvalidArgumentException) { $sameAmount = false; }
             if (! $sameAmount) throw ValidationException::withMessages(['payment' => 'The payment amount is missing or does not match this order.']);
             return $this->orders->complete($order, (string) $match['utr'], $gateway->provider, $match);
@@ -162,7 +161,7 @@ class PaymentVerifier
                 continue;
             }
             try {
-                if (Money::paiseLoose($row['amount'] ?? null) !== Money::paiseLoose($order->amount)) {
+                if (Money::paiseLoose($row['amount'] ?? null) !== Money::paiseLoose($order->payableAmount())) {
                     continue;
                 }
             } catch (\InvalidArgumentException) {

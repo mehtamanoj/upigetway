@@ -2,31 +2,45 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Support\Money;
+use App\Models\Order;
+use App\Services\PaymentVerifier;
+use App\Services\Payments\GooglePayService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
 
 class GooglePayEventController extends Controller
 {
-    public function store(Request $request)
+    public function store(Request $request, GooglePayService $googlePay, PaymentVerifier $verifier)
     {
         $request->validate(['message' => ['required', 'string', 'max:4000']]);
-        $text = $request->string('message')->toString();
-        if (! preg_match('/INR ([0-9.]+) has been received from (.*?) by (.*?) on .*? at .*? IST with ID (\d{12}).*?Axis Bank/s', $text, $m)) {
-            throw ValidationException::withMessages(['message' => 'Invalid payment notification format.']);
-        }
-        try { $amount = Money::decimal(Money::paise($m[1])); } catch (\InvalidArgumentException) { throw ValidationException::withMessages(['message' => 'Invalid amount.']); }
+        $payment = $googlePay->parse($request->string('message')->toString());
         // This retains the existing trusted notification-sender integration. It is not a bank-signed webhook.
-        DB::transaction(function () use ($request, $m, $amount) {
-            DB::table('users')->where('id', $request->user()->id)->lockForUpdate()->first();
-            if (DB::table('googlepay_transactions')->where('user_id', $request->user()->id)->where('utr', $m[4])->exists()) return;
-            DB::table('googlepay_transactions')->insert(['user_id' => $request->user()->id, 'user_token' => $request->user()->user_token, 'amount' => $amount, 'customer_name' => trim($m[2]), 'company_name' => trim($m[3]), 'utr' => $m[4], 'date' => now(), 'paymentTimestamp' => time()]);
-        });
-        return response()->json(['message' => 'Data received and saved successfully.']);
+        $googlePay->record($request->user(), $payment);
+
+        $confirmed = 0;
+        Order::query()
+            ->with('gateway')
+            ->where('user_id', $request->user()->id)
+            ->where('status', 'PENDING')
+            ->whereHas('gateway', fn ($query) => $query->where('provider', 'googlepay'))
+            ->orderBy('id')
+            ->each(function (Order $order) use ($verifier, &$confirmed) {
+                try {
+                    if ($verifier->verify($order, $order->submitted_utr)->status === 'SUCCESS') {
+                        $confirmed++;
+                    }
+                } catch (\Throwable) {
+                    // Keep the credit stored; checkout polling and cron retry the match.
+                }
+            });
+
+        return response()->json([
+            'message' => 'Data received and saved successfully.',
+            'confirmed' => $confirmed,
+        ]);
     }
-    public function index(Request $request)
+
+    public function index(Request $request, GooglePayService $googlePay)
     {
-        return response()->json(['transactions' => DB::table('googlepay_transactions')->where('user_id', $request->user()->id)->latest('id')->limit(100)->get(['amount', 'utr', 'customer_name', 'date', 'paymentTimestamp'])]);
+        return response()->json(['transactions' => $googlePay->recent($request->user())]);
     }
 }

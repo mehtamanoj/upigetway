@@ -1,4 +1,4 @@
-@extends('layouts.app', ['heading' => 'Choose a PhonePe store'])
+@extends('layouts.app', ['heading' => 'Choose a PhonePe store', 'subheading' => 'Select the store that should receive dynamic QR payments.'])
 @section('content')
     <section class="card" style="max-width: 640px;">
         <form method="POST" action="{{ route('services.stores.select') }}">

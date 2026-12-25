@@ -1,4 +1,4 @@
-@extends('layouts.app', ['heading' => 'Agents'])
+@extends('layouts.app', ['heading' => 'Agents', 'subheading' => 'Search merchants and renew subscriptions.'])
 @section('content')
     <form class="card row" method="GET" action="{{ route('admin.agents') }}">
         <div>
@@ -7,7 +7,7 @@
         </div>
         <button class="btn">Search</button>
     </form>
-    <section class="card" style="margin-top: 16px; overflow: auto;">
+    <section class="card table-wrap" style="margin-top: 16px;">
         <table>
             <thead>
                 <tr>

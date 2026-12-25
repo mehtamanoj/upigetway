@@ -1,4 +1,4 @@
-@extends('layouts.app', ['heading' => 'Wallet'])
+@extends('layouts.app', ['heading' => 'Wallet', 'subheading' => 'Request a payout and review wallet activity.'])
 @section('content')
     <section class="card" style="max-width: 480px;">
         <p>Balance <strong>{{ auth()->user()->wallet }}</strong></p>
@@ -9,8 +9,8 @@
             <button class="btn" style="margin-top: 16px;">Request payout</button>
         </form>
     </section>
-    <section class="card" style="margin-top: 16px; overflow: auto;">
-        <h2>Requests</h2>
+    <section class="card table-wrap" style="margin-top: 16px;">
+        <div class="card-head"><h2>Requests</h2></div>
         <table>
             <thead><tr><th>Amount</th><th>Status</th><th>Requested</th></tr></thead>
             <tbody>
@@ -27,8 +27,8 @@
         </table>
         {{ $payouts->links() }}
     </section>
-    <section class="card" style="margin-top: 16px; overflow: auto;">
-        <h2>Recent entries</h2>
+    <section class="card table-wrap" style="margin-top: 16px;">
+        <div class="card-head"><h2>Recent entries</h2></div>
         <table>
             <thead><tr><th>Amount</th><th>Description</th><th>When</th></tr></thead>
             <tbody>

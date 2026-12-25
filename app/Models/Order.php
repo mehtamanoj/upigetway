@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Money;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -11,7 +12,18 @@ class Order extends Model
     public $timestamps = false;
     protected $guarded = ['id'];
     protected $hidden = ['user_token'];
-    protected $casts = ['amount' => 'decimal:2', 'create_date' => 'datetime'];
+    protected $casts = ['amount' => 'decimal:2', 'payable_amount' => 'decimal:2', 'create_date' => 'datetime'];
+
+    /** Amount the customer must pay on the QR. Falls back to the requested order amount. */
+    public function payableAmount(): string
+    {
+        $payable = $this->payable_amount;
+        if ($payable === null || $payable === '') {
+            return Money::normalize($this->amount);
+        }
+
+        return Money::normalize($payable);
+    }
 
     public function user() { return $this->belongsTo(User::class); }
     public function link() { return $this->hasOne(PaymentLink::class, 'order_record_id'); }

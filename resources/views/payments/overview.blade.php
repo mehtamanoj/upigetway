@@ -1,6 +1,5 @@
-@extends('layouts.app', ['heading' => 'Transection Overview'])
+@extends('layouts.app', ['heading' => 'Transection Overview', 'subheading' => ($admin ? 'Collected amount per merchant on the platform.' : 'Collected amount per connected merchant.').' Default status is SUCCESS; date range defaults to today.'])
 @section('content')
-    <p class="muted">{{ $admin ? 'Collected amount per merchant on the platform.' : 'Collected amount per connected merchant.' }} Default status is SUCCESS; date range defaults to today.</p>
 
     <form class="card row" method="GET" action="{{ route('payments.overview') }}">
         <div>
@@ -37,7 +36,7 @@
         </article>
     </section>
 
-    <section class="card" style="margin-top: 16px; overflow: auto;">
+    <section class="card table-wrap" style="margin-top: 16px;">
         <table>
             <thead>
                 <tr>
