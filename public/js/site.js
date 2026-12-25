@@ -6,13 +6,13 @@
     }
 
     const items = document.querySelectorAll('.step-item');
-    const cards = document.querySelectorAll('.step-card');
-    if (items.length && cards.length) {
+    const shots = document.querySelectorAll('.step-shot');
+    if (items.length && shots.length) {
         let index = 0;
         const show = (next) => {
             index = next;
             items.forEach((item, i) => item.classList.toggle('active', i === index));
-            cards.forEach((card, i) => card.classList.toggle('active', i === index));
+            shots.forEach((shot, i) => shot.classList.toggle('active', i === index));
         };
         items.forEach((item, i) => item.addEventListener('click', () => show(i)));
         setInterval(() => show((index + 1) % items.length), 4000);

@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/panel.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/panel.css') }}?v=7">
 </head>
 <body class="panel-body">
 @php
@@ -61,16 +61,16 @@
                 ],
             ],
             [
-                'label' => 'Account',
+                'label' => 'Settings',
                 'items' => [
+                    ['route' => 'profile.edit', 'label' => 'Payment Settings', 'match' => ['profile.edit'], 'icon' => 'settings'],
                     ['route' => 'wallet.index', 'label' => 'Wallet', 'match' => ['wallet.index'], 'icon' => 'wallet'],
                     ['route' => 'support.index', 'label' => 'Support', 'match' => ['support.index', 'support.show'], 'icon' => 'support'],
                 ],
             ],
             [
-                'label' => 'Settings',
+                'label' => 'API & Docs',
                 'items' => [
-                    ['route' => 'profile.edit', 'label' => 'Payment Settings', 'match' => ['profile.edit'], 'icon' => 'settings'],
                     ['route' => 'developers', 'label' => 'API Keys & Webhooks', 'match' => ['developers'], 'icon' => 'key'],
                 ],
             ],
@@ -88,14 +88,35 @@
         'key' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="15" r="4"/><path d="M11.5 12.5 21 3"/><path d="M16 3h5v5"/></svg>',
         'users' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9" r="2.4"/><path d="M16 19a4.6 4.6 0 0 1 4.8-4.4"/></svg>',
     ];
+    $initial = strtoupper(substr(auth()->user()->name ?: 'M', 0, 1));
 @endphp
 <div class="shell" id="panelShell">
     <div class="side-backdrop" data-close-side></div>
-    <aside class="side" id="panelSide">
-        <a class="brand" href="{{ route('dashboard') }}">
+    <header class="navbar">
+        <a class="nav-brand" href="{{ route('dashboard') }}">
             <span class="logo-mark">P</span>
-            <span>Paynorr</span>
+            Paynorr
         </a>
+        <button class="menu-btn" type="button" data-toggle-side aria-label="Open menu">
+            <span></span><span></span><span></span>
+        </button>
+        <div class="nav-pills">
+            <a class="pill" href="{{ url('/#how') }}">How to Work</a>
+            <a class="pill" href="{{ route('support.index') }}">Customer Care</a>
+        </div>
+        <div class="nav-user" data-user-menu>
+            <button class="avatar-btn" type="button" data-user-toggle aria-label="Account menu">{{ $initial }}</button>
+            <div class="user-drop">
+                <div class="user-drop-meta">
+                    <strong>{{ auth()->user()->name }}</strong>
+                    <span>{{ $isAdmin ? 'Admin' : 'Merchant' }} · {{ auth()->user()->mobile }}</span>
+                </div>
+                <a href="{{ route('profile.edit') }}">{{ $isAdmin ? 'Profile' : 'Payment Settings' }}</a>
+                <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit">Sign out</button></form>
+            </div>
+        </div>
+    </header>
+    <aside class="side" id="panelSide">
         <nav class="side-nav">
             @foreach ($groups as $group)
                 @if ($group['label'])
@@ -111,22 +132,6 @@
         </nav>
     </aside>
     <div class="workspace">
-        <header class="navbar">
-            <button class="menu-btn" type="button" data-toggle-side aria-label="Open menu">
-                <span></span><span></span><span></span>
-            </button>
-            <div class="nav-pills">
-                <a class="pill" href="{{ url('/#how') }}">How to Work</a>
-                <a class="pill" href="{{ route('support.index') }}">Customer Care</a>
-            </div>
-            <div class="nav-user">
-                <div class="nav-user-meta">
-                    <strong>{{ auth()->user()->name }}</strong>
-                    <span>{{ $isAdmin ? 'Admin' : 'Merchant' }} · {{ auth()->user()->mobile }}</span>
-                </div>
-                <form method="POST" action="{{ route('logout') }}">@csrf<button class="btn secondary small">Sign out</button></form>
-            </div>
-        </header>
         <main class="main">
             <div class="page-head">
                 <div>
@@ -140,9 +145,10 @@
             @include('partials.alerts')
             @yield('content')
         </main>
+        <footer class="panel-footer">© Paynorr {{ date('Y') }}, All Rights Reserved.</footer>
     </div>
 </div>
-<script src="{{ asset('js/panel.js') }}?v=2"></script>
+<script src="{{ asset('js/panel.js') }}?v=3"></script>
 @stack('scripts')
 </body>
 </html>

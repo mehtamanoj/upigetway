@@ -1,6 +1,6 @@
 @extends('layouts.app', [
-    'heading' => 'API Keys & Webhooks',
-    'subheading' => 'Generate, manage, and reuse API credentials for secure integration with your platform.',
+    'heading' => 'API Credentials',
+    'subheading' => 'Generate, manage, and revoke API credentials for secure and seamless integration with our platform',
 ])
 @section('content')
     @php
@@ -11,26 +11,34 @@
     @endphp
     <section class="card">
         <div class="step">
-            <div class="step-num">1</div>
+            <div class="step-num">01</div>
             <div>
-                <h2>API Key</h2>
-                <p class="muted">Use this key in create-order and check-status requests. Replace it from Profile if it is exposed.</p>
+                <div class="cred-head">
+                    <h2>API Key</h2>
+                    <button class="copy-link" type="button" data-copy="{{ $token }}">Copy API KEY</button>
+                </div>
+                <p class="muted">Use this key in create-order and check-status requests. Replace it from Payment Settings if it is exposed.</p>
+                <label for="api_key">Key*</label>
                 <div class="key-row">
-                    <input class="token-box token" readonly value="{{ $token }}" onclick="this.select()">
-                    <button class="btn" type="button" data-copy="{{ $token }}">Copy API KEY</button>
-                    <a class="btn secondary" href="{{ route('profile.edit') }}">Change Credentials</a>
+                    <input id="api_key" class="token-box token" readonly value="{{ $token }}" onclick="this.select()">
+                    <a class="btn" href="{{ route('profile.edit') }}">Change Credentials</a>
+                    <button class="btn secondary" type="button" data-copy="{{ $token }}">Copy</button>
                 </div>
             </div>
         </div>
+    </section>
+    <section class="card" style="margin-top: 16px;">
         <div class="step">
-            <div class="step-num">2</div>
+            <div class="step-num">02</div>
             <div>
                 <h2>Webhook URL</h2>
                 <p class="muted">Successful payments are posted to this URL as form fields, including status, order_id, amount, and utr.</p>
+                <label>Webhook URL*</label>
                 <div class="key-row">
                     <div class="token-box">{{ $user->callback_url ?: 'Not set' }}</div>
                     <a class="btn" href="{{ route('profile.edit') }}">Update Webhook</a>
                 </div>
+                <p class="muted">Note: URL must include protocol (http / https)</p>
             </div>
         </div>
     </section>

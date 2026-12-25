@@ -7,10 +7,10 @@
     <meta name="description" content="Accept UPI payments with dynamic QR codes and 0% transaction fee on Paynorr.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/site.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('css/site.css') }}?v=7">
 </head>
-<body>
+<body class="site-body">
     <header class="site-header">
         <div class="wrap bar">
             <a class="logo" href="{{ url('/') }}">
@@ -29,167 +29,182 @@
         </div>
     </header>
 
-    <section class="hero">
+    <section class="hero" id="home">
         <div class="wrap hero-grid">
-            <div>
-                <h1>Accept payments<br>Directly to your<br>Account at<br><span class="fee">0% Transaction Fee</span></h1>
-                <p>Revolutionize your payment process with dynamic QR code service.</p>
-                <p class="note">*Paynorr provides a dynamic QR generating service. Paynorr does not provide a payment gateway service.</p>
-                <a class="link-cta" href="{{ auth()->check() ? route('dashboard') : route('register') }}">Start Accepting Payments &gt;</a>
+            <div class="hero-copy">
+                <div class="hero-line">Accept payments</div>
+                <div class="hero-line">Directly to your</div>
+                <div class="hero-line">Account at</div>
+                <div class="hero-line"><span class="fee">0% Transaction Fee</span></div>
+                <p>Revolutionize Your Payment Process with Dynamic QR Codes Service.</p>
+                <p class="note">*Paynorr provides Dynamic QR Generating service. Paynorr does not provide payment gateway service.</p>
+                <a class="link-cta" href="{{ auth()->check() ? route('dashboard') : route('login') }}"><u>Start Accepting Payments &gt;</u></a>
             </div>
             <div class="hero-visual">
-                <div class="phone">
-                    <div class="phone-screen">
-                        <strong>Scan to pay</strong>
-                        <div class="amt">₹ 499.00</div>
-                        <div class="qr-box" aria-hidden="true"></div>
-                        <div class="upi-pills">
-                            <span>GPay</span><span>PhonePe</span><span>Paytm</span><span>BHIM</span>
-                        </div>
-                    </div>
-                </div>
+                <img src="{{ asset('images/ug/landing_step_2.png') }}?v=8" alt="Dynamic QR checkout">
             </div>
         </div>
     </section>
 
-    <section class="section" id="how">
+    <section class="section-head">
         <div class="wrap">
             <p class="kicker">How it works</p>
             <h2>How does Paynorr Dynamic QR work?</h2>
-            <div class="steps">
-                <div class="step-visual">
-                    <div class="dots tl"></div>
-                    <div class="dots br"></div>
-                    <article class="step-card active">
-                        <h3>Checkout on your site</h3>
-                        <p>The customer selects a product and continues to payment.</p>
-                        <div class="mock-line"></div>
-                        <div class="mock-line short"></div>
-                        <div class="mock-line"></div>
-                    </article>
-                    <article class="step-card">
-                        <h3>Dynamic QR appears</h3>
-                        <p>Paynorr generates a unique QR for that order amount.</p>
-                        <div class="qr-box"></div>
-                    </article>
-                    <article class="step-card">
-                        <h3>Customer pays with any UPI app</h3>
-                        <p>They scan the code in GPay, PhonePe, Paytm, BHIM, or a bank app.</p>
-                        <div class="upi-pills"><span>GPay</span><span>PhonePe</span><span>Paytm</span></div>
-                    </article>
-                    <article class="step-card">
-                        <h3>Webhook confirms payment</h3>
-                        <p>Paynorr verifies the transaction and sends the status to your callback URL.</p>
-                        <div class="mock-line"></div>
-                        <div class="mock-line short"></div>
-                    </article>
+        </div>
+    </section>
+
+    <section class="how-section" id="how">
+        <div class="wrap steps">
+            <div class="step-visual">
+                <img class="dot-bg tl" src="{{ asset('images/ug/bg_box.png') }}" alt="">
+                <img class="dot-bg br" src="{{ asset('images/ug/bg_box.png') }}" alt="">
+                <img class="step-shot active" src="{{ asset('images/ug/landing_step_1.png') }}" alt="Checkout on website">
+                <img class="step-shot" src="{{ asset('images/ug/landing_step_2.png') }}?v=8" alt="Dynamic QR on checkout">
+                <img class="step-shot" src="{{ asset('images/ug/landing_step_3.png') }}?v=8" alt="Pay with any UPI app">
+                <img class="step-shot" src="{{ asset('images/ug/landing_step_4.png') }}?v=8" alt="Payment verified">
+            </div>
+            <div class="step-list">
+                <div class="step-item active">
+                    <div class="step-num"><span>1</span></div>
+                    <h3>Customer will select the product on your website and proceed to checkout.</h3>
                 </div>
-                <div class="step-list">
-                    <div class="step-item active">
-                        <div class="step-num"><span>1</span></div>
-                        <h3>Customer will select the product on your website and proceed to checkout.</h3>
-                    </div>
-                    <div class="step-item">
-                        <div class="step-num"><span>2</span></div>
-                        <h3>During checkout, Paynorr generates a dynamic QR code that is displayed on your website.</h3>
-                    </div>
-                    <div class="step-item">
-                        <div class="step-num"><span>3</span></div>
-                        <h3>The customer will make the payment through any UPI app by scanning the QR code.</h3>
-                    </div>
-                    <div class="step-item">
-                        <div class="step-num"><span>4</span></div>
-                        <h3>After payment, Paynorr will verify the transaction and send a status response through webhook.</h3>
-                    </div>
+                <div class="step-item">
+                    <div class="step-num"><span>2</span></div>
+                    <h3>During checkout, Paynorr generates a dynamic QR code that is displayed on your website.</h3>
+                </div>
+                <div class="step-item">
+                    <div class="step-num"><span>3</span></div>
+                    <h3>The customer will make the payment through any UPI app by scanning the QR code.</h3>
+                </div>
+                <div class="step-item">
+                    <div class="step-num"><span>4</span></div>
+                    <h3>After payment, Paynorr will verify the transaction and send a status response through webhook.</h3>
                 </div>
             </div>
         </div>
     </section>
 
-    <section class="section" id="use-cases" style="padding-top: 0;">
-        <div class="wrap">
+    <section class="section-head" id="use-cases">
+        <div class="wrap narrow">
             <p class="kicker">Paynorr's Use Cases</p>
-            <h2>Unlock dynamic QR in different scenarios</h2>
+            <h2>Unlock the potential of Paynorr's Dynamic QR in different scenarios</h2>
+        </div>
+    </section>
+
+    <section class="use-section">
+        <div class="wrap">
             <div class="use-grid">
                 <article class="use-card">
-                    <h3>Accept payments via websites</h3>
-                    <p>Add dynamic QR codes to your website, e-commerce store, or mobile app checkout.</p>
-                    <a class="link-cta" href="{{ route('register') }}">Integrate Now &gt;</a>
-                    <div class="use-art">WEB</div>
+                    <div class="use-copy">
+                        <h3>Accepts payments via websites</h3>
+                        <p>Make payment acceptance a breeze by integrating dynamic QR codes into your website, e-commerce platform, and mobile apps.</p>
+                        <a class="link-cta" href="{{ route('register') }}">Integrate Now &gt;</a>
+                    </div>
+                    <img class="use-art laptop" src="{{ asset('images/ug/laptop.png') }}?v=8" alt="">
                 </article>
                 <article class="use-card">
-                    <h3>Accept payments via OTT &amp; Smart TV apps</h3>
-                    <p>Collect subscriptions and in-app purchases with a scannable QR on the TV screen.</p>
-                    <a class="link-cta" href="{{ route('register') }}">Integrate Now &gt;</a>
-                    <div class="use-art">TV</div>
+                    <div class="use-copy">
+                        <h3>Accepts payments via OTT &amp; Smart TV Apps</h3>
+                        <p>Integrate Dynamic QR into your app and start accepting payments for premium features, subscriptions, or in-app purchases with ease.</p>
+                        <a class="link-cta" href="{{ route('register') }}">Integrate Now &gt;</a>
+                    </div>
+                    <img class="use-art tv" src="{{ asset('images/ug/tv.png') }}" alt="">
                 </article>
                 <article class="use-card">
-                    <h3>Accept payments in store</h3>
-                    <p>Show a unique QR on your POS terminal and skip amount-entry mistakes at the counter.</p>
-                    <a class="link-cta" href="{{ route('register') }}">Integrate Now &gt;</a>
-                    <div class="use-art">POS</div>
+                    <div class="use-copy">
+                        <h3>Accept payments in store</h3>
+                        <p>Say goodbye to errors and delays at the point of sale. Display our dynamic QR code on your POS terminal and accept payments seamlessly.</p>
+                        <a class="link-cta" href="{{ route('register') }}">Integrate Now &gt;</a>
+                    </div>
+                    <img class="use-art pos" src="{{ asset('images/ug/pos.png') }}" alt="">
                 </article>
                 <article class="use-card">
-                    <h3>Accept payments on self-serve kiosks</h3>
-                    <p>Let customers pay at kiosks, vending machines, and parking terminals with one scan.</p>
-                    <a class="link-cta" href="{{ route('register') }}">Integrate Now &gt;</a>
-                    <div class="use-art">KIOSK</div>
+                    <div class="use-copy">
+                        <h3>Accept payments on self serving Kiosks</h3>
+                        <p>Allow customers to make contactless payments at self-ordering kiosks in fast-food restaurants, vending machines in offices, airports, and parking lots with the help of Paynorr's dynamic QR feature.</p>
+                        <a class="link-cta" href="{{ route('register') }}">Integrate Now &gt;</a>
+                    </div>
+                    <img class="use-art kiosk" src="{{ asset('images/ug/kiosk.png') }}" alt="">
                 </article>
             </div>
         </div>
     </section>
 
-    <section class="section" id="features">
+    <section class="section-head" id="features">
         <div class="wrap">
             <p class="kicker">Paynorr's Features</p>
-            <h2>Advantages of integrating Paynorr's<br>Dynamic QR code service</h2>
-            <div class="feature-grid">
-                <article class="feature">
-                    <div class="icon">₹</div>
-                    <h3>Error-free Transactions</h3>
-                    <p>Set the payment amount on a unique QR so customers pay the exact order total.</p>
-                </article>
-                <article class="feature">
-                    <div class="icon">▣</div>
-                    <h3>Supports all UPI apps</h3>
-                    <p>Accept payments from Paytm, Google Pay, PhonePe, BHIM, and other UPI apps.</p>
-                </article>
-                <article class="feature">
-                    <div class="icon">⛨</div>
-                    <h3>Secure &amp; seamless</h3>
-                    <p>Each order gets its own QR, ready to show on a website, POS, or kiosk.</p>
-                </article>
-                <article class="feature">
-                    <div class="icon">⚙</div>
-                    <h3>Easy Integration</h3>
-                    <p>Connect merchant accounts from the panel, then create orders with the API.</p>
-                </article>
-            </div>
+            <h2>Advantages of integrating Paynorr's</h2>
+            <h2>Dynamic QR code service</h2>
         </div>
     </section>
 
-    <section class="section" id="why">
+    <section class="feature-section">
+        <div class="wrap feature-grid">
+            <article class="feature">
+                <img src="{{ asset('images/ug/money.png') }}" alt="">
+                <h3>Error-free Transactions</h3>
+                <p>Simplify payment collection with our dynamic QR code feature that allows you to set the payment amount and gives you complete control over the transaction.</p>
+            </article>
+            <article class="feature">
+                <img src="{{ asset('images/ug/bhim_upi.png') }}" alt="">
+                <h3>Supports all UPI apps</h3>
+                <p>Accept payments from all UPI and bank apps, including Paytm, Google Pay, PhonePe, BHIM, and more.</p>
+            </article>
+            <article class="feature">
+                <img src="{{ asset('images/ug/security.png') }}" alt="">
+                <h3>Secure &amp; seamless</h3>
+                <p>Merchants can generate a unique QR code for each order, which can be easily displayed on a POS terminal or website for convenient payment collection.</p>
+            </article>
+            <article class="feature">
+                <img src="{{ asset('images/ug/setting.png') }}" alt="">
+                <h3>Easy Integration</h3>
+                <p>Connect seamlessly using our no-code setup, developer-friendly APIs, and native SDK.</p>
+            </article>
+        </div>
+    </section>
+
+    <section class="section-head" id="why">
         <div class="wrap">
-            <p class="kicker">Why merchants use Paynorr</p>
-            <h2>Built for collections that settle to you</h2>
+            <p class="kicker">Paynorr's Testimonial</p>
+            <h2>What people are saying about Paynorr</h2>
+        </div>
+    </section>
+
+    <section class="quote-section">
+        <div class="wrap">
             <div class="quotes">
                 <article class="quote">
-                    <h3>Your merchant account</h3>
-                    <p>Connect Paytm, PhonePe, BharatPe, or other supported services and collect into those accounts.</p>
-                    <div class="who">Direct collection</div>
-                    <div class="role">Merchant panel</div>
+                    <h3>Secure, reliable, and easy-to-use</h3>
+                    <p>"We have been using Paynorr for a while now, and we are extremely satisfied with its services. The platform is easy to use, and the payment process is seamless. Moreover, the security features provided by Paynorr are top-notch, giving us complete peace of mind."</p>
+                    <div class="who-row">
+                        <img src="{{ asset('images/ug/user1.png') }}" alt="Akshay Arora">
+                        <div>
+                            <div class="who">Akshay Arora</div>
+                            <div class="role">Telecom Industry</div>
+                        </div>
+                    </div>
                 </article>
                 <article class="quote">
-                    <h3>Links and checkout</h3>
-                    <p>Create payment links from the dashboard or API, then share a checkout page with a live QR.</p>
-                    <div class="who">Payment links</div>
-                    <div class="role">No-code + API</div>
+                    <h3>Revolutionizing Payment Acceptance</h3>
+                    <p>"Paynorr has been a game-changer for our business. With its dynamic QR feature, we can now accept payments from customers through multiple payment apps, making the payment process hassle-free. The customer support team is also very responsive and helpful."</p>
+                    <div class="who-row">
+                        <img src="{{ asset('images/ug/user2.png') }}" alt="Rohan Kapoor">
+                        <div>
+                            <div class="who">Rohan Kapoor</div>
+                            <div class="role">Retail &amp; E-comm (POS)</div>
+                        </div>
+                    </div>
                 </article>
                 <article class="quote">
-                    <h3>Status you can trust</h3>
-                    <p>Pending orders are checked automatically, and successful payments can notify your callback URL.</p>
-                    <div class="who">Webhook status</div>
-                    <div class="role">Order verification</div>
+                    <h3>Streamlining Payments with Paynorr</h3>
+                    <p>"We switched to Paynorr for our payment processing needs and it has made a significant difference in our operations. The system is intuitive and easy to use, and we appreciate the flexibility to accept payments through various UPI apps."</p>
+                    <div class="who-row">
+                        <img src="{{ asset('images/ug/user3.png') }}" alt="Aishwarya Sharma">
+                        <div>
+                            <div class="who">Aishwarya Sharma</div>
+                            <div class="role">OTT Platform</div>
+                        </div>
+                    </div>
                 </article>
             </div>
         </div>
@@ -197,7 +212,10 @@
 
     <section class="cta-band">
         <div class="wrap inner">
-            <h2>Start accepting error-free payments from your customers with Paynorr Dynamic QR.</h2>
+            <div>
+                <div class="cta-line">Start accepting error-free payments from your customers with</div>
+                <div class="cta-line">Paynorr's Dynamic QR.</div>
+            </div>
             <a class="btn btn-white" href="{{ route('register') }}">Try it now!</a>
         </div>
     </section>
@@ -205,9 +223,13 @@
     <footer class="site-footer">
         <div class="wrap footer-grid">
             <div>
-                <a class="logo" href="{{ url('/') }}"><span class="logo-mark">P</span> Paynorr</a>
-                <p>Accept payments from your customers through an easy-to-use Dynamic QR code service, with 0% transaction fees.</p>
+                <a class="logo" href="{{ url('/') }}">
+                    <span class="logo-mark footer-mark">P</span>
+                    Paynorr
+                </a>
+                <p>Accept payments from your customers through our easy-to-use Dynamic QR code service, with 0% transaction fees.</p>
             </div>
+            <div class="footer-spacer"></div>
             <div>
                 <h3>Subscribe to our Newsletter:</h3>
                 <form class="news-form">
@@ -217,9 +239,9 @@
             </div>
         </div>
         <div class="wrap legal">
-            *Paynorr provides a Dynamic QR Generating service. Paynorr does not offer a payment gateway service, nor does it provide a UPI ID or UPI Merchant account.
+            *Paynorr provides Dynamic QR Generating service. Paynorr does not offer payment gateway service, nor does it provide UPI ID and UPI Merchant account. Please read our policy and T&amp;C before using our services.
         </div>
     </footer>
-    <script src="{{ asset('js/site.js') }}"></script>
+    <script src="{{ asset('js/site.js') }}?v=4"></script>
 </body>
 </html>

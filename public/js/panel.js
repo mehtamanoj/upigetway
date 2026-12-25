@@ -7,7 +7,11 @@
 
     document.querySelectorAll('[data-toggle-side]').forEach((btn) => {
         btn.addEventListener('click', () => {
-            shell.classList.toggle('side-open');
+            if (window.matchMedia('(max-width: 900px)').matches) {
+                shell.classList.toggle('side-open');
+                return;
+            }
+            shell.classList.toggle('side-collapsed');
         });
     });
     document.querySelectorAll('[data-close-side]').forEach((el) => {
@@ -16,6 +20,18 @@
     document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape') close();
     });
+
+    const userMenu = document.querySelector('[data-user-menu]');
+    const userToggle = document.querySelector('[data-user-toggle]');
+    if (userMenu && userToggle) {
+        userToggle.addEventListener('click', (event) => {
+            event.stopPropagation();
+            userMenu.classList.toggle('open');
+        });
+        document.addEventListener('click', (event) => {
+            if (!userMenu.contains(event.target)) userMenu.classList.remove('open');
+        });
+    }
 
     document.querySelectorAll('[data-copy]').forEach((btn) => {
         btn.addEventListener('click', async () => {
