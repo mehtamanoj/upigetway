@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\GatewayConnection;
 use App\Models\Order;
 use App\Models\PaymentLink;
+use App\Services\Payments\BharatPeService;
 use App\Services\Payments\HdfcService;
 use App\Services\Payments\MerchantServices;
 use App\Services\Payments\PhonePeService;
@@ -20,7 +21,32 @@ class MerchantSchedule
         private HdfcService $hdfc,
         private PhonePeService $phonepe,
         private MerchantServices $services,
+        private BharatPeService $bharatpe,
     ) {}
+
+    public function bharatpeSessions(): array
+    {
+        $refreshed = 0;
+        $failed = 0;
+        GatewayConnection::query()->where('provider', 'bharatpe')->orderBy('id')->each(function (GatewayConnection $gateway) use (&$refreshed, &$failed) {
+            $credentials = $gateway->credentials ?? [];
+            if (trim((string) ($credentials['refresh_token'] ?? '')) === '') {
+                return;
+            }
+            try {
+                $fresh = $this->bharatpe->refresh($credentials);
+                if (($fresh['token'] ?? '') !== '' && ($fresh['token'] ?? '') !== ($credentials['token'] ?? '')) {
+                    $gateway->update(['credentials' => $fresh]);
+                    $refreshed++;
+                }
+            } catch (\Throwable $e) {
+                $failed++;
+                Log::warning('BharatPe session refresh failed', ['gateway_id' => $gateway->id, 'error' => $e->getMessage()]);
+            }
+        });
+
+        return compact('refreshed', 'failed');
+    }
 
     public function hdfcSessions(): array
     {
@@ -82,7 +108,7 @@ class MerchantSchedule
 
     public function minute(): array
     {
-        return $this->verifyPending() + $this->sendWebhooks() + $this->cleanupLinks() + $this->applyPlans() + $this->notifyPayments();
+        return $this->verifyPending() + $this->sendWebhooks() + $this->cleanupLinks() + $this->applyPlans() + $this->notifyPayments() + $this->bharatpeSessions();
     }
 
     public function upiIds(): array

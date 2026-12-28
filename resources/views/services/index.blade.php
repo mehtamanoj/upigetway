@@ -62,6 +62,9 @@
                         <div class="links">
                             <button type="button" class="btn secondary small" data-edit-name="{{ $connection->id }}">Edit name</button>
                             <button type="button" class="btn secondary small" data-edit-limit="{{ $connection->id }}">Edit limits</button>
+                            @if (in_array($connection->provider, ['paytm', 'bharatpe'], true))
+                                <a class="btn secondary small" href="{{ route('services.create', ['provider' => $connection->provider, 'reconnect' => $connection->id]) }}">Login again</a>
+                            @endif
                             <form method="POST" action="{{ route('services.toggle', $connection) }}">
                                 @csrf @method('PATCH')
                                 <input type="hidden" name="enabled" value="{{ $connection->enabled ? 0 : 1 }}">

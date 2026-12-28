@@ -20,6 +20,23 @@ class PaytmBusinessService
         return $json;
     }
 
+    private function contextWithRetry(array $credentials): array
+    {
+        $last = null;
+        for ($attempt = 1; $attempt <= 3; $attempt++) {
+            try {
+                return $this->context($credentials);
+            } catch (ValidationException $e) {
+                $last = $e;
+                if ($attempt < 3) {
+                    usleep(600000);
+                }
+            }
+        }
+
+        throw $last ?? ValidationException::withMessages(['cookie' => 'Paytm Business session is invalid or expired. Login again.']);
+    }
+
     public function resolveMid(array $credentials): string
     {
         $context = $this->context($credentials);
@@ -39,7 +56,7 @@ class PaytmBusinessService
         if ($cookie === '') {
             throw ValidationException::withMessages(['cookie' => 'Paste the Cookie header from dashboard.paytm.com.']);
         }
-        $context = $this->context(['cookie' => $cookie]);
+        $context = $this->contextWithRetry(['cookie' => $cookie]);
         $merchant = is_array($context['currentMerchant'] ?? null)
             ? $context['currentMerchant']
             : (is_array($context['merchants'][0] ?? null) ? $context['merchants'][0] : []);
@@ -332,7 +349,9 @@ class PaytmBusinessService
             ? $pending->get('https://dashboard.paytm.com'.$path)
             : $pending->withBody(json_encode($body ?? (object) [], JSON_UNESCAPED_SLASHES), 'application/json')->send($method, 'https://dashboard.paytm.com'.$path);
         $json = $response->json();
-        if (! is_array($json)) throw ValidationException::withMessages(['cookie' => 'Paytm Business returned an unreadable response.']);
+        if (! is_array($json)) {
+            throw ValidationException::withMessages(['cookie' => 'Paytm Business session expired or returned an unreadable response. Login again.']);
+        }
 
         return $json;
     }

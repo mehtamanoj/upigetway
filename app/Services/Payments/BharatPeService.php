@@ -116,7 +116,17 @@ class BharatPeService
             $merchant = $business;
         }
 
-        $this->assertTransactions($creds);
+        try {
+            $this->assertTransactions($creds);
+        } catch (ValidationException $e) {
+            $fresh = $this->refresh($creds);
+            if (($fresh['token'] ?? '') !== '' && ($fresh['token'] ?? '') !== ($creds['token'] ?? '')) {
+                $creds = $fresh;
+                $this->assertTransactions($creds);
+            } else {
+                throw $e;
+            }
+        }
 
         $upi = $this->merchantUpi($creds);
         if ($upi === '') {
@@ -411,7 +421,10 @@ class BharatPeService
             throw ValidationException::withMessages(['token' => 'BharatPe rejected the connection details.']);
         }
         if (($data['status'] ?? false) !== true && ($data['message'] ?? '') !== 'SUCCESS') {
-            throw ValidationException::withMessages(['token' => 'BharatPe rejected the connection details.']);
+            $message = trim((string) ($data['message'] ?? ''));
+            throw ValidationException::withMessages([
+                'token' => $message !== '' ? 'BharatPe: '.$message.'. Login again.' : 'BharatPe rejected the connection details. Login again.',
+            ]);
         }
     }
 

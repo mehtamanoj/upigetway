@@ -2,11 +2,14 @@
 @section('content')
     <section class="card" style="max-width: 560px;">
         @if ($provider === 'bharatpe')
+            @if (! empty($reconnect))
+                <p class="muted" style="margin-top:0;">Login again to refresh the expired BharatPe session for {{ $reconnect->display_name ?: $reconnect->upi_id }}.</p>
+            @endif
             <form method="POST" action="{{ route('services.connect', $provider) }}">
                 @csrf
                 <input type="hidden" name="mode" value="otp">
                 <label for="phone">BharatPe merchant mobile</label>
-                <input id="phone" name="phone" inputmode="numeric" maxlength="10" value="{{ old('phone') }}" required>
+                <input id="phone" name="phone" inputmode="numeric" maxlength="10" value="{{ old('phone', $reconnect->phone ?? '') }}" required>
                 <p class="muted">Enter the registered merchant mobile. After OTP, merchant ID, name and UPI load automatically.</p>
                 <button class="btn" style="margin-top: 16px;">Send OTP</button>
             </form>
@@ -26,11 +29,14 @@
                 </form>
             </details>
         @elseif ($provider === 'paytm')
+            @if (! empty($reconnect))
+                <p class="muted" style="margin-top:0;">Login again to refresh the expired Paytm session for {{ $reconnect->display_name ?: $reconnect->upi_id }}.</p>
+            @endif
             <form method="POST" action="{{ route('services.connect', $provider) }}">
                 @csrf
                 <input type="hidden" name="mode" value="password">
                 <label for="phone">Paytm Business mobile</label>
-                <input id="phone" name="phone" inputmode="numeric" maxlength="10" value="{{ old('phone') }}" required>
+                <input id="phone" name="phone" inputmode="numeric" maxlength="10" value="{{ old('phone', $reconnect->phone ?? '') }}" required>
                 <label for="password">Password</label>
                 <input id="password" name="password" type="password" autocomplete="current-password" required>
                 <p class="muted">If Paytm asks for OTP, you will enter it on the next screen. MID and UPI are loaded automatically after login.</p>
