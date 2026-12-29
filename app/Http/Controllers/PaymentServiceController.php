@@ -243,7 +243,9 @@ JS;
             return $pending;
         }
 
-        return view('services.otp', compact('provider'));
+        $retry = ! empty($pending['verified_cookie']);
+
+        return view('services.otp', compact('provider', 'retry'));
     }
 
     private function pending(Request $request, string $provider): array|\Illuminate\Http\RedirectResponse
@@ -271,7 +273,11 @@ JS;
         if (! is_array($pending)) {
             return $pending;
         }
-        $data = $request->validate(['otp' => ['required', 'regex:/^\d{4,8}$/D'], 'pin' => [Rule::requiredIf($provider === 'hdfc'), 'nullable', 'regex:/^\d{4,6}$/D']]);
+        // Paytm already accepted the OTP on an earlier submit; retry with that session.
+        $paytmCookie = $provider === 'paytm' && ! empty($pending['verified_cookie'])
+            ? Crypt::decryptString($pending['verified_cookie'])
+            : null;
+        $data = $paytmCookie !== null ? [] : $request->validate(['otp' => ['required', 'regex:/^\d{4,8}$/D'], 'pin' => [Rule::requiredIf($provider === 'hdfc'), 'nullable', 'regex:/^\d{4,6}$/D']]);
         if ($provider === 'bharatpe') {
             $auth = $bharatpe->verifyOtp($pending, $data['otp']);
             $result = $bharatpe->connect($auth);
@@ -294,7 +300,15 @@ JS;
             $pending['upi_id'] = $result['upi_id'];
             $credentials = $result['credentials'];
         } elseif ($provider === 'paytm') {
-            $cookie = $paytmAuth->verifyOtp($pending, $data['otp']);
+            $cookie = $paytmCookie;
+            if ($cookie === null) {
+                $cookie = $paytmAuth->verifyOtp($pending, $data['otp']);
+                $request->session()->put('service.paytm', [
+                    'phone' => $pending['phone'] ?? null,
+                    'expires_at' => now()->addMinutes(20)->timestamp,
+                    'verified_cookie' => Crypt::encryptString($cookie),
+                ]);
+            }
             $result = $this->connectPaytm($paytmBusiness, $cookie);
             $this->save($request, 'paytm', [
                 'display_name' => $result['display_name'],

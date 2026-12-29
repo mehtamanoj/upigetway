@@ -72,13 +72,13 @@
             <div class="settings-preview">
                 <div class="checkout-preview {{ $theme }}" id="checkoutPreview" aria-hidden="true">
                     <div class="cp-card">
-                        <div class="cp-head"><strong>{{ $user->company ?: $user->name }}</strong><span>Transfer to</span></div>
-                        <div class="cp-amount"><span>Total Amount</span><strong>₹ 100</strong></div>
+                        <div class="cp-head"><strong>{{ $user->company ?: $user->name }}</strong><span>Scan to pay ₹ 100</span></div>
                         <div class="cp-qr">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v.01M14 21h.01M17 18v3M21 18v3"/></svg>
                         </div>
-                        <div class="cp-foot"><span>Expire in <b>1:41</b></span><em>Cancel</em></div>
+                        <div class="cp-foot">Valid until <b>1:41</b></div>
                     </div>
+                    <span class="cp-cancel">Cancel the Transaction</span>
                 </div>
             </div>
         </form>

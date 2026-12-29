@@ -23,10 +23,14 @@
     <section class="card connect-card">
         <form class="connect-inner" method="POST" action="{{ route('services.verify', $provider) }}">
             @csrf
-            <div class="connect-field">
-                <label for="otp">OTP<span class="req">*</span></label>
-                <input id="otp" name="otp" inputmode="numeric" maxlength="8" autocomplete="one-time-code" value="{{ old('otp') }}" placeholder="Enter One Time Password" required>
-            </div>
+            @if ($retry ?? false)
+                <p>Paytm accepted your OTP, but the merchant details could not be loaded. Retry without a new OTP, or go back to start a fresh login.</p>
+            @else
+                <div class="connect-field">
+                    <label for="otp">OTP<span class="req">*</span></label>
+                    <input id="otp" name="otp" inputmode="numeric" maxlength="8" autocomplete="one-time-code" value="{{ old('otp') }}" placeholder="Enter One Time Password" required>
+                </div>
+            @endif
             @if ($provider === 'hdfc')
                 <div class="connect-field">
                     <label for="pin">mPIN<span class="req">*</span></label>
@@ -34,7 +38,7 @@
                 </div>
             @endif
             <div class="connect-actions">
-                <button class="btn" type="submit">Submit</button>
+                <button class="btn" type="submit">{{ ($retry ?? false) ? 'Retry' : 'Submit' }}</button>
             </div>
         </form>
     </section>

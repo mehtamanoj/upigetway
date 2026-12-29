@@ -4,7 +4,9 @@ namespace App\Services\Payments;
 
 use App\Models\Order;
 use App\Support\Money;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 
 class PaytmBusinessService
@@ -197,12 +199,27 @@ class PaytmBusinessService
             'orderStatusList' => ['SUCCESS'],
             'bizTypeList' => ['ACQUIRING'],
         ];
-        $json = $this->request($credentials, 'POST', '/api/v3/order/list', $body);
-        if (($json['resultInfo']['resultStatus'] ?? '') !== 'S') {
-            throw ValidationException::withMessages(['cookie' => (string) ($json['resultInfo']['resultMsg'] ?? 'Paytm Business rejected the session.')]);
+        // The dashboard moved to /api/v4/order/list; v3 stays as a fallback.
+        $firstError = null;
+        foreach (['/api/v4/order/list', '/api/v3/order/list'] as $path) {
+            try {
+                $json = $this->request($credentials, 'POST', $path, $body);
+                if ($path === '/api/v4/order/list' && isset($json['resultInfo']['resultStatus']) && $json['resultInfo']['resultStatus'] !== 'S') {
+                    // Dashboard UI requests at most 20 rows per page.
+                    $json = $this->request($credentials, 'POST', $path, ['pageSize' => 20] + $body);
+                }
+                if (($json['resultInfo']['resultStatus'] ?? '') === 'S') {
+                    return $json['orderList'] ?? [];
+                }
+                $this->logFailure($path, ['keys' => array_keys($json), 'result' => $json['resultInfo']['resultCode'] ?? null]);
+                $message = $json['resultInfo']['resultMsg'] ?? null;
+                throw ValidationException::withMessages(['cookie' => is_string($message) && $message !== '' ? $message : 'Paytm Business rejected the session.']);
+            } catch (ValidationException $e) {
+                $firstError ??= $e;
+            }
         }
 
-        return $json['orderList'] ?? [];
+        throw $firstError;
     }
 
     public function detail(array $credentials, string $bizOrderId): array
@@ -350,10 +367,33 @@ class PaytmBusinessService
             : $pending->withBody(json_encode($body ?? (object) [], JSON_UNESCAPED_SLASHES), 'application/json')->send($method, 'https://dashboard.paytm.com'.$path);
         $json = $response->json();
         if (! is_array($json)) {
-            throw ValidationException::withMessages(['cookie' => 'Paytm Business session expired or returned an unreadable response. Login again.']);
+            $raw = (string) $response->body();
+            $title = preg_match('/<title[^>]*>(.*?)<\/title>/is', $raw, $m) ? mb_substr(trim(strip_tags($m[1])), 0, 80) : null;
+            $this->logFailure($path, [
+                'method' => $method,
+                'status' => $response->status(),
+                'content_type' => $response->header('Content-Type'),
+                'server' => $response->header('Server'),
+                'final_path' => parse_url((string) $response->effectiveUri(), PHP_URL_PATH),
+                'body_length' => strlen($raw),
+                'title' => $title,
+            ]);
+            throw ValidationException::withMessages(['cookie' => 'Paytm Business returned an unreadable response from '.$path.' (HTTP '.$response->status().'). Try again or login again.']);
         }
 
         return $json;
+    }
+
+    /** Record failure metadata only (never cookies or bodies), at most once a minute per endpoint. */
+    private function logFailure(string $path, array $context): void
+    {
+        try {
+            if (Cache::add('paytm-failure:'.$path, 1, 60)) {
+                Log::warning('Paytm dashboard request failed', ['path' => $path] + $context);
+            }
+        } catch (\Throwable) {
+            // Diagnostics must not break payment checks.
+        }
     }
 
     private function cookieValue(string $cookieHeader, string $name): string

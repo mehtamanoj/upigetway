@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/panel.css') }}?v=48">
+    <link rel="stylesheet" href="{{ asset('css/panel.css') }}?v=49">
 </head>
 <body class="panel-body{{ request()->routeIs('dashboard') ? ' dash-page' : '' }}{{ request()->routeIs('developers') ? ' cred-page' : '' }}{{ request()->routeIs('support.*') ? ' support-page' : '' }}{{ request()->routeIs('services.*') ? ' merchant-page' : '' }}{{ request()->routeIs('payments.report') ? ' pay-report-page' : '' }}{{ request()->routeIs('account.edit') ? ' account-page' : '' }}">
 @php
