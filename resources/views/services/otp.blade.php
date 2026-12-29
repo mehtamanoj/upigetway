@@ -14,6 +14,11 @@
         'hdfc' => 'Enter the OTP received on your phone and your mPIN, then click on submit to proceed.',
         default => 'Enter the OTP received on your phone and click on submit to proceed.',
     };
+    $needsUpi = $needsUpi ?? false;
+    if ($needsUpi) {
+        $otpHeading = $merchantName.' UPI ID';
+        $otpSub = 'Login successful. Enter your merchant UPI ID to finish connecting.';
+    }
 @endphp
 @extends('layouts.app', ['heading' => $otpHeading, 'subheading' => $otpSub])
 @section('back')
@@ -23,7 +28,13 @@
     <section class="card connect-card">
         <form class="connect-inner" method="POST" action="{{ route('services.verify', $provider) }}">
             @csrf
-            @if ($retry ?? false)
+            @if ($needsUpi)
+                <p class="connect-help">Paytm did not return your UPI ID. Copy the UPI ID shown under the QR code in your Paytm for Business app.</p>
+                <div class="connect-field">
+                    <label for="upi_id">Merchant UPI ID<span class="req">*</span></label>
+                    <input id="upi_id" name="upi_id" maxlength="100" autocomplete="off" value="{{ old('upi_id') }}" placeholder="paytm.s1abcde@pty" required>
+                </div>
+            @elseif ($retry ?? false)
                 <p>Paytm accepted your OTP, but the merchant details could not be loaded. Retry without a new OTP, or go back to start a fresh login.</p>
             @else
                 <div class="connect-field">

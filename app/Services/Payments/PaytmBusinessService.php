@@ -11,6 +11,14 @@ use Illuminate\Validation\ValidationException;
 
 class PaytmBusinessService
 {
+    /** UPI handles never contain a dot, which rules out email addresses. */
+    public const UPI_PATTERN = '/^[a-zA-Z0-9._-]{2,100}@[a-zA-Z][a-zA-Z0-9]{1,49}$/D';
+
+    public static function isUpi(mixed $value): bool
+    {
+        return is_string($value) && preg_match(self::UPI_PATTERN, trim($value)) === 1;
+    }
+
     public function context(array $credentials): array
     {
         $json = $this->request($credentials, 'GET', '/api/v1/context');
@@ -52,7 +60,7 @@ class PaytmBusinessService
     }
 
     /** Connect with dashboard Cookie only; MID / name / phone / UPI come from /api/v1/context. */
-    public function connect(array $credentials): array
+    public function connect(array $credentials, bool $allowMissingUpi = false): array
     {
         $cookie = trim((string) ($credentials['cookie'] ?? ''));
         if ($cookie === '') {
@@ -83,10 +91,7 @@ class PaytmBusinessService
         }
 
         $upi = $this->merchantUpi($creds);
-        if ($upi === '') {
-            $upi = $this->findUpi($context);
-        }
-        if ($upi === '') {
+        if ($upi === '' && ! $allowMissingUpi) {
             throw ValidationException::withMessages([
                 'cookie' => 'Paytm session works, but no UPI QR VPA was found. Open dashboard QR codes and try again.',
             ]);
@@ -124,7 +129,7 @@ class PaytmBusinessService
                 continue;
             }
             $vpa = trim((string) ($row['vpa'] ?? ''));
-            if ($vpa === '' || ! str_contains($vpa, '@')) {
+            if (! self::isUpi($vpa)) {
                 continue;
             }
             $score = 0;
@@ -148,42 +153,33 @@ class PaytmBusinessService
         return $candidates[0]['vpa'];
     }
 
-    private function findUpi(mixed $payload): string
+    /** Fallback inside the QR response: only named VPA fields or a upi:// link. */
+    private function findUpi(mixed $node): string
     {
-        $found = '';
-        $walk = function ($node) use (&$walk, &$found): void {
-            if ($found !== '') {
-                return;
-            }
-            if (is_string($node)) {
-                $value = trim($node);
-                if ($value !== '' && preg_match('/^[a-zA-Z0-9._-]{2,100}@[a-zA-Z0-9.-]{2,50}$/D', $value)) {
-                    $found = $value;
-                }
+        if (is_string($node)) {
+            if (str_starts_with(strtolower($node), 'upi://') && preg_match('/[?&]pa=([^&]+)/i', $node, $m)) {
+                $pa = urldecode($m[1]);
 
-                return;
+                return self::isUpi($pa) ? trim($pa) : '';
             }
-            if (! is_array($node)) {
-                return;
-            }
-            foreach (['vpa', 'upi', 'upiId', 'upi_id', 'upiID', 'virtualPaymentAddr', 'merchantVpa', 'qrVpa', 'payeeVpa', 'pa'] as $key) {
-                if (isset($node[$key]) && is_string($node[$key])) {
-                    $walk($node[$key]);
-                    if ($found !== '') {
-                        return;
-                    }
-                }
-            }
-            foreach ($node as $value) {
-                $walk($value);
-                if ($found !== '') {
-                    return;
-                }
-            }
-        };
-        $walk($payload);
 
-        return $found;
+            return '';
+        }
+        if (! is_array($node)) {
+            return '';
+        }
+        foreach (['vpa', 'upi', 'upiId', 'upi_id', 'upiID', 'merchantVpa', 'qrVpa', 'payeeVpa', 'pa'] as $key) {
+            if (self::isUpi($node[$key] ?? null)) {
+                return trim($node[$key]);
+            }
+        }
+        foreach ($node as $value) {
+            if (($found = $this->findUpi($value)) !== '') {
+                return $found;
+            }
+        }
+
+        return '';
     }
 
     public function transactions(array $credentials, ?\DateTimeInterface $from = null, ?\DateTimeInterface $to = null): array

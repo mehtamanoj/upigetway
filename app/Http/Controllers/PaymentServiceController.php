@@ -73,7 +73,11 @@ class PaymentServiceController extends Controller
             'cookie' => ['required', 'string', 'max:20000'],
         ]);
         $user = $this->userFromImportToken($data['token']);
-        $result = $paytmBusiness->connect(['cookie' => $data['cookie']]);
+        $result = $paytmBusiness->connect(['cookie' => $data['cookie']], true);
+        $result['upi_id'] = $result['upi_id'] ?: $this->savedPaytmUpi($user, $result['credentials']);
+        if ($result['upi_id'] === '') {
+            throw ValidationException::withMessages(['cookie' => 'Paytm did not return the merchant UPI ID. Use the Connect Paytm page to enter it manually.']);
+        }
         $this->saveForUser($user, 'paytm', [
             'display_name' => $result['display_name'],
             'phone' => $result['phone'],
@@ -188,14 +192,7 @@ JS;
                 }
                 $cookie = (string) $auth['cookie'];
             }
-            $result = $this->connectPaytm($paytmBusiness, $cookie);
-            $this->save($request, $provider, [
-                'display_name' => $result['display_name'],
-                'phone' => $result['phone'] ?: ($request->input('phone') ?: null),
-                'upi_id' => $result['upi_id'] ?? '',
-            ], $result['credentials']);
-
-            return redirect()->route('services.index')->with('success', $this->savedMessage($request, 'Paytm Auto Business connected.', 'Paytm session refreshed.'));
+            return $this->finishPaytm($request, $paytmBusiness, $cookie, $mode === 'cookie' ? null : $login['phone']);
         }
         $data = $request->validate([
             'display_name' => ['required', 'string', 'max:80'],
@@ -244,8 +241,9 @@ JS;
         }
 
         $retry = ! empty($pending['verified_cookie']);
+        $needsUpi = ! empty($pending['connected']);
 
-        return view('services.otp', compact('provider', 'retry'));
+        return view('services.otp', compact('provider', 'retry', 'needsUpi'));
     }
 
     private function pending(Request $request, string $provider): array|\Illuminate\Http\RedirectResponse
@@ -272,6 +270,12 @@ JS;
         $pending = $this->pending($request, $provider);
         if (! is_array($pending)) {
             return $pending;
+        }
+        if ($provider === 'paytm' && ! empty($pending['connected'])) {
+            $upi = $request->validate(['upi_id' => $this->paytmUpiRules()], $this->paytmUpiMessages())['upi_id'];
+            $result = json_decode(Crypt::decryptString($pending['connected']), true);
+
+            return $this->savePaytm($request, ['upi_id' => $upi] + $result);
         }
         // Paytm already accepted the OTP on an earlier submit; retry with that session.
         $paytmCookie = $provider === 'paytm' && ! empty($pending['verified_cookie'])
@@ -309,15 +313,7 @@ JS;
                     'verified_cookie' => Crypt::encryptString($cookie),
                 ]);
             }
-            $result = $this->connectPaytm($paytmBusiness, $cookie);
-            $this->save($request, 'paytm', [
-                'display_name' => $result['display_name'],
-                'phone' => $result['phone'] ?: ($pending['phone'] ?? null),
-                'upi_id' => $result['upi_id'] ?? '',
-            ], $result['credentials']);
-            $request->session()->forget('service.paytm');
-
-            return redirect()->route('services.index')->with('success', $this->savedMessage($request, 'Paytm Auto Business connected.', 'Paytm session refreshed.'));
+            return $this->finishPaytm($request, $paytmBusiness, $cookie, $pending['phone'] ?? null);
         } else abort(404);
         $this->save($request, $provider, $pending, $credentials);
         $request->session()->forget('service.'.$provider);
@@ -417,12 +413,60 @@ JS;
         return $wasReconnect ? $refreshed : $created;
     }
 
+    private function finishPaytm(Request $request, PaytmBusinessService $paytmBusiness, string $cookie, ?string $phone)
+    {
+        $result = $this->connectPaytm($paytmBusiness, $cookie);
+        $result['phone'] = $result['phone'] ?: $phone;
+        $result['upi_id'] = $result['upi_id'] ?: $this->savedPaytmUpi($request->user(), $result['credentials']);
+        if ($result['upi_id'] === '') {
+            $request->session()->put('service.paytm', [
+                'expires_at' => now()->addMinutes(20)->timestamp,
+                'connected' => Crypt::encryptString(json_encode($result)),
+            ]);
+
+            return redirect()->route('services.otp', 'paytm');
+        }
+
+        return $this->savePaytm($request, $result);
+    }
+
+    private function savePaytm(Request $request, array $result)
+    {
+        $this->save($request, 'paytm', $result, $result['credentials']);
+        $request->session()->forget('service.paytm');
+
+        return redirect()->route('services.index')->with('success', $this->savedMessage($request, 'Paytm Auto Business connected.', 'Paytm session refreshed.'));
+    }
+
+    /** Previously saved UPI ID for the same Paytm merchant of this user. */
+    private function savedPaytmUpi(User $user, array $credentials): string
+    {
+        $mid = (string) ($credentials['MID'] ?? '');
+        foreach ($user->gateways()->where('provider', 'paytm')->orderByDesc('id')->get() as $gateway) {
+            if ($mid !== '' && strcasecmp((string) ($gateway->credentials['MID'] ?? ''), $mid) === 0 && PaytmBusinessService::isUpi($gateway->upi_id)) {
+                return trim($gateway->upi_id);
+            }
+        }
+
+        return '';
+    }
+
+    private function paytmUpiRules(): array
+    {
+        return ['required', 'string', 'max:100', 'regex:'.PaytmBusinessService::UPI_PATTERN];
+    }
+
+    private function paytmUpiMessages(): array
+    {
+        return ['upi_id.regex' => 'Enter the UPI ID shown under your Paytm QR, for example paytm.s1abcde@pty. An email address will not work.'];
+    }
+
     private function connectPaytm(PaytmBusinessService $paytmBusiness, string $cookie): array
     {
         $last = null;
         for ($attempt = 1; $attempt <= 3; $attempt++) {
             try {
-                return $paytmBusiness->connect(['cookie' => $cookie]);
+                return $paytmBusiness->connect(['cookie' => $cookie], true);
             } catch (ValidationException $e) {
                 $last = $e;
                 if ($attempt < 3) {
@@ -471,10 +515,20 @@ JS;
     public function rename(Request $request, GatewayConnection $connection)
     {
         abort_unless($connection->user_id === $request->user()->id, 404);
-        $data = $request->validate(['display_name' => ['required', 'string', 'max:80']]);
-        $connection->update(['display_name' => trim($data['display_name'])]);
+        $rules = ['display_name' => ['required', 'string', 'max:80']];
+        if ($connection->provider === 'paytm' && $request->has('upi_id')) {
+            $rules['upi_id'] = $this->paytmUpiRules();
+        }
+        $data = $request->validate($rules, $this->paytmUpiMessages());
+        if (isset($data['upi_id']) && $request->user()->gateways()->where('provider', 'paytm')->where('upi_id', $data['upi_id'])->where('id', '!=', $connection->id)->exists()) {
+            throw ValidationException::withMessages(['upi_id' => 'This UPI ID is already saved for paytm.']);
+        }
+        $connection->update(['display_name' => trim($data['display_name'])] + $data);
+        if ($connection->wasChanged('upi_id')) {
+            Audit::record('service.upi_updated', 'paytm #'.$connection->id);
+        }
 
-        return back()->with('success', 'Payment page name saved.');
+        return back()->with('success', isset($data['upi_id']) ? 'Merchant details saved.' : 'Payment page name saved.');
     }
 
     public function updateLimits(Request $request, GatewayConnection $connection)
@@ -535,6 +589,11 @@ JS;
 
     private function assertCanEnable(GatewayConnection $connection): void
     {
+        if ($connection->provider === 'paytm' && ! PaytmBusinessService::isUpi($connection->upi_id)) {
+            throw ValidationException::withMessages([
+                'service' => 'Set a valid merchant UPI ID in Edit Details before enabling this service.',
+            ]);
+        }
         if (! $connection->hasAmountLimit()) {
             throw ValidationException::withMessages([
                 'service' => 'Set an amount limit (min–max) before enabling this service.',

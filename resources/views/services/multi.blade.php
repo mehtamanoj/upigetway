@@ -57,6 +57,9 @@
                 $limitForm = 'limit-'.$connection->id;
                 $nameOpen = $failedForm === $nameForm;
                 $limitOpen = $failedForm === $limitForm;
+                $editUpi = $connection->provider === 'paytm';
+                $badUpi = $editUpi && ! \App\Services\Payments\PaytmBusinessService::isUpi($connection->upi_id);
+                $editLabel = $editUpi ? 'Edit Details' : 'Edit Name';
             @endphp
             <section class="card form-card multi-card">
                 <div class="card-head multi-head">
@@ -64,7 +67,11 @@
                         <img class="merchant-icon{{ in_array($connection->provider, ['upi', 'freecharge']) ? ' is-padded' : '' }}" src="{{ asset('images/merchant/'.$icon) }}" alt="">
                         <div class="merchant-text">
                             <strong>{{ $connection->display_name ?: $providerName }}</strong>
-                            <small>{{ $providerName }} · {{ $connection->upi_id ?: $connection->phone }}</small>
+                            @if ($badUpi)
+                                <small class="multi-warn">{{ $providerName }} · UPI ID missing. Open Edit Details to add it.</small>
+                            @else
+                                <small>{{ $providerName }} · {{ $connection->upi_id ?: $connection->phone }}</small>
+                            @endif
                         </div>
                     </div>
                     <form class="multi-toggle" method="POST" action="{{ route('services.toggle', $connection) }}">
@@ -107,7 +114,7 @@
                         </div>
                     </dl>
                     <div class="links multi-actions">
-                        <button class="btn secondary small" type="button" data-modal-open="{{ $nameForm }}">Edit Name</button>
+                        <button class="btn secondary small" type="button" data-modal-open="{{ $nameForm }}">{{ $editLabel }}</button>
                         <button class="btn secondary small" type="button" data-modal-open="{{ $limitForm }}">Edit Limits</button>
                         @if (in_array($connection->provider, ['paytm', 'bharatpe'], true))
                             <a class="btn secondary small" href="{{ route('services.create', ['provider' => $connection->provider, 'reconnect' => $connection->id]) }}">Login again</a>
@@ -128,13 +135,19 @@
                 <form class="terms-dialog ticket-form" method="POST" action="{{ route('services.rename', $connection) }}" role="dialog" aria-modal="true" aria-labelledby="{{ $nameForm }}-title">
                     @csrf @method('PATCH')
                     <input type="hidden" name="multi_form" value="{{ $nameForm }}">
-                    <div class="terms-head"><h5 id="{{ $nameForm }}-title">Edit Name</h5>{!! $close !!}</div>
+                    <div class="terms-head"><h5 id="{{ $nameForm }}-title">{{ $editLabel }}</h5>{!! $close !!}</div>
                     <div class="terms-body">
                         @if ($nameOpen)<div class="errors">{{ $errors->first() }}</div>@endif
                         <div class="connect-field">
                             <label for="{{ $nameForm }}-input">Name on Payment Page<span class="req">*</span></label>
                             <input id="{{ $nameForm }}-input" name="display_name" value="{{ $nameOpen ? old('display_name') : $connection->display_name }}" maxlength="80" required>
                         </div>
+                        @if ($editUpi)
+                            <div class="connect-field">
+                                <label for="{{ $nameForm }}-upi">Merchant UPI ID<span class="req">*</span></label>
+                                <input id="{{ $nameForm }}-upi" name="upi_id" value="{{ $nameOpen ? old('upi_id') : ($badUpi ? '' : $connection->upi_id) }}" maxlength="100" autocomplete="off" placeholder="paytm.s1abcde@pty" required>
+                            </div>
+                        @endif
                     </div>
                     <div class="terms-foot">
                         <button class="btn secondary" type="button" data-modal-close>Close</button>
