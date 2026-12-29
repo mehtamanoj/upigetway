@@ -28,20 +28,22 @@ class DashboardController extends Controller
             'todayPendingCount' => (clone $todayPending)->count(),
             'todayFailed' => $admin ? (clone $orders)->where('status', 'FAILURE')->whereDate('create_date', today())->sum('amount') : null,
             'total' => $total,
+            'successCount' => $successCount,
             'paid' => (clone $orders)->where('status', 'SUCCESS')->sum('amount'),
             'pending' => (clone $orders)->where('status', 'PENDING')->sum('amount'),
             'today' => (clone $todaySuccess)->sum('amount'),
             'orders' => (clone $orders)->with('user')->latest('id')->limit(10)->get(),
+            'todayOrders' => (clone $orders)->with('user')->whereDate('create_date', today())->latest('id')->limit(10)->get(),
             'announcements' => DB::table('announcements')->latest('id')->limit(3)->get(),
             'chartLabels' => $chart['labels'],
             'chartValues' => $chart['values'],
         ]);
     }
 
-    /** Daily SUCCESS amount totals for the last 30 days (zeros filled). */
+    /** Daily SUCCESS amount totals for the last 10 days (zeros filled). */
     private function successAmountChart($orders): array
     {
-        $from = now()->subDays(29)->startOfDay();
+        $from = now()->subDays(9)->startOfDay();
         $rows = (clone $orders)
             ->where('status', 'SUCCESS')
             ->where('create_date', '>=', $from)
@@ -52,9 +54,9 @@ class DashboardController extends Controller
 
         $labels = [];
         $values = [];
-        for ($i = 29; $i >= 0; $i--) {
+        for ($i = 9; $i >= 0; $i--) {
             $date = now()->subDays($i);
-            $labels[] = $date->format('d M');
+            $labels[] = $date->format('d-M');
             $values[] = round((float) ($rows[$date->toDateString()] ?? 0), 2);
         }
 

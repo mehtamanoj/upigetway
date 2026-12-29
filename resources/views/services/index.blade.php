@@ -1,138 +1,206 @@
-@extends('layouts.app', ['heading' => 'Connect Merchant', 'subheading' => 'Set per-payment amount, daily and monthly collect caps, and a max collect limit, then enable. Same ranges can be used on multiple services; orders rotate between them. When max collect is reached the service disables automatically. Reset clears usage and removes the max collect so you must set a new one before enabling again.'])
+@extends('layouts.app', ['heading' => 'Connect Merchant', 'subheading' => 'Connect your Merchant App to the Paynorr and accept payments online.'])
+@section('back')
+    <a class="merchant-back" href="#" data-merchant-home hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        Back to Connect Merchant
+    </a>
+@endsection
 @section('content')
-    <div class="grid provider-grid">
-        @foreach (config('payments.providers') as $key => $label)
-            @php $rows = $connections->get($key, collect()); @endphp
-            <article class="card">
-                <div class="top" style="margin-bottom: 8px;">
-                    <h2 style="margin: 0;">{{ $label }}</h2>
-                    <a href="{{ route('services.create', $key) }}">Add</a>
+    @php
+        $providers = config('payments.providers');
+        $meta = [
+            'paytm' => ['Paytm for Business', 'General Merchant', 'paytm.png'],
+            'hdfc' => ['HDFC Bank SmartHub Vyapar', 'General Merchant', 'hdfc.png'],
+            'phonepe' => ['PhonePe Business', 'General Merchant', 'phonepe.png'],
+            'sbi' => ['YONO SBI Merchant', 'General Merchant', 'sbi.png'],
+            'bharatpe' => ['BharatPe for Merchants', 'Special Merchant', 'bharatpe.png'],
+            'googlepay' => ['Google Pay for Business', 'Star Merchant', 'googlepay.png'],
+            'freecharge' => ['Freecharge', 'Special Merchant', 'freecharge.png'],
+            'mobikwik' => ['MobiKwik', 'Special Merchant', 'mobikwik.svg'],
+            'upi' => ['Direct UPI', 'Star Merchant', 'upi.png'],
+        ];
+        $merchants = collect($meta)->filter(fn ($m, $key) => isset($providers[$key]))
+            ->union(collect($providers)->map(fn ($label) => [$label, 'General Merchant', 'upi.png']));
+        $general = $merchants->filter(fn ($m) => $m[1] === 'General Merchant');
+        $special = $merchants->reject(fn ($m) => $m[1] === 'General Merchant');
+        $connectedCount = $connections->flatten()->count();
+        $terms = [
+            'en' => [
+                'We generate QR codes on your behalf so that you can accept payments with ease.',
+                'We do not provide payment gateway services, and we are not involved in the payment process in any way.',
+                'The payment made by the user through the QR code will be received in your merchant account.',
+                'We are not liable for any fraudulent activity that takes place with your merchant account.',
+                'We are not responsible for the suspension of your merchant account due to any reasons.',
+            ],
+            'hi' => [
+                'हम आपकी ओर से QR Code जनरेट करते हैं ताकि आप आसानी से भुगतान स्वीकार कर सकें।',
+                'हम Payment Gateway सेवाएं प्रदान नहीं करते हैं, और हम किसी भी तरह से भुगतान प्रक्रिया में शामिल नहीं हैं।',
+                'उपयोगकर्ता द्वारा QR Code के माध्यम से किया गया भुगतान आपके मर्चेंट खाते में प्राप्त होगा।',
+                'आपके मर्चेंट खाते के साथ होने वाली किसी भी धोखाधड़ी गतिविधि के लिए हम उत्तरदायी नहीं हैं।',
+                'किसी भी कारण से आपके मर्चेंट अकाउंट को बंद कर दिया जाता है तो उसके लिए हम ज़िम्मेदार नहीं हैं।',
+            ],
+        ];
+        $arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>';
+    @endphp
+    <div id="merchant-home">
+        <section class="card intro-hero">
+            <div class="intro-copy">
+                <h2>You are one step</h2>
+                <h2>away from accepting</h2>
+                <h2>the payment via QR</h2>
+                <p>Available Merchant: {{ $merchants->pluck(0)->implode(', ') }}</p>
+                <div class="ping-wrap">
+                    <span class="ping"></span>
+                    <button class="btn merchant-cta" type="button" data-select-merchant>Select Merchant {!! $arrow !!}</button>
                 </div>
-                @forelse ($rows as $connection)
-                    <div style="padding: 12px 0; border-top: 1px solid #e6e6e6;">
-                        <div class="top" style="margin-bottom: 8px;">
-                            <strong>#{{ $loop->iteration }} · {{ $connection->display_name ?: 'No name set' }}</strong>
-                            <span class="badge {{ $connection->enabled ? 'Open' : 'Closed' }}">{{ $connection->enabled ? 'Enabled' : 'Disabled' }}</span>
-                        </div>
-                        <p class="muted" style="margin: 0 0 4px;">{{ $connection->upi_id ?: $connection->phone }}</p>
-                        <p style="margin: 0 0 4px;"><strong>Per payment:</strong>
-                            @if ($connection->hasAmountLimit())
-                                ₹{{ $connection->min_amount }}–₹{{ $connection->max_amount }}
-                            @else
-                                Not set
-                            @endif
-                        </p>
-                        <p style="margin: 0 0 4px;"><strong>Per day:</strong>
-                            @if ($connection->hasDailyLimit())
-                                ₹{{ $connection->daily_limit }}
-                                <span class="muted">(left ₹{{ $connection->periodRemainingAmount('day') }}, used ₹{{ $connection->periodCollectedAmount('day') }})</span>
-                            @else
-                                Not set
-                            @endif
-                        </p>
-                        <p style="margin: 0 0 4px;"><strong>Per month:</strong>
-                            @if ($connection->hasMonthlyLimit())
-                                ₹{{ $connection->monthly_limit }}
-                                <span class="muted">(left ₹{{ $connection->periodRemainingAmount('month') }}, used ₹{{ $connection->periodCollectedAmount('month') }})</span>
-                            @else
-                                Not set
-                            @endif
-                        </p>
-                        <p style="margin: 0 0 4px;"><strong>Total limit:</strong>
-                            @if ($connection->hasUsageLimit())
-                                ₹{{ $connection->usage_limit }}
-                            @else
-                                Not set
-                            @endif
-                        </p>
-                        <p style="margin: 0 0 8px;"><strong>Limit left:</strong>
-                            @if ($connection->hasUsageLimit())
-                                ₹{{ $connection->usageRemainingAmount() }}
-                                <span class="muted">(used ₹{{ $connection->usageUsedAmount() }})</span>
-                                @if ($connection->isUsageExhausted())
-                                    <span class="muted">— reached, reset required</span>
-                                @endif
-                            @else
-                                —
-                                @if ($connection->enabled)
-                                    <span class="muted">(set max collect to use this service)</span>
-                                @endif
-                            @endif
-                        </p>
-                        <div class="links">
-                            <button type="button" class="btn secondary small" data-edit-name="{{ $connection->id }}">Edit name</button>
-                            <button type="button" class="btn secondary small" data-edit-limit="{{ $connection->id }}">Edit limits</button>
-                            <form method="POST" action="{{ route('services.toggle', $connection) }}">
-                                @csrf @method('PATCH')
-                                <input type="hidden" name="enabled" value="{{ $connection->enabled ? 0 : 1 }}">
-                                <button class="btn secondary small">{{ $connection->enabled ? 'Disable' : 'Enable' }}</button>
-                            </form>
-                            <form method="POST" action="{{ route('services.reset-usage', $connection) }}" onsubmit='return confirm(@json('Reset collect usage? The service will disable and you must set a new max collect before enabling.'));'>
-                                @csrf
-                                <button class="btn secondary small">Reset</button>
-                            </form>
-                            <form method="POST" action="{{ route('services.destroy', $connection) }}" onsubmit='return confirm(@json('Delete this service?'));'>
-                                @csrf @method('DELETE')
-                                <button class="btn danger small">Delete</button>
-                            </form>
-                        </div>
-                        <form method="POST" action="{{ route('services.rename', $connection) }}" id="edit-name-{{ $connection->id }}" style="display: none; margin-top: 12px;" class="row">
-                            @csrf @method('PATCH')
-                            <div>
-                                <label for="display_name_{{ $connection->id }}">Name on payment page</label>
-                                <input id="display_name_{{ $connection->id }}" name="display_name" value="{{ $connection->display_name }}" maxlength="80" required>
-                            </div>
-                            <button class="btn small">Save</button>
-                        </form>
-                        <form method="POST" action="{{ route('services.limits', $connection) }}" id="edit-limit-{{ $connection->id }}" style="display: none; margin-top: 12px;" class="row">
-                            @csrf @method('PATCH')
-                            <div>
-                                <label for="min_amount_{{ $connection->id }}">Min ₹ / payment</label>
-                                <input id="min_amount_{{ $connection->id }}" name="min_amount" inputmode="decimal" value="{{ old('min_amount', $connection->min_amount ?? '50') }}" required>
-                            </div>
-                            <div>
-                                <label for="max_amount_{{ $connection->id }}">Max ₹ / payment</label>
-                                <input id="max_amount_{{ $connection->id }}" name="max_amount" inputmode="decimal" value="{{ old('max_amount', $connection->max_amount ?? '50000') }}" required>
-                            </div>
-                            <div>
-                                <label for="daily_limit_{{ $connection->id }}">Per day ₹</label>
-                                <input id="daily_limit_{{ $connection->id }}" name="daily_limit" inputmode="decimal" value="{{ old('daily_limit', $connection->daily_limit ?? '100000') }}" required>
-                            </div>
-                            <div>
-                                <label for="monthly_limit_{{ $connection->id }}">Per month ₹</label>
-                                <input id="monthly_limit_{{ $connection->id }}" name="monthly_limit" inputmode="decimal" value="{{ old('monthly_limit', $connection->monthly_limit ?? '5000000') }}" required>
-                            </div>
-                            <div>
-                                <label for="usage_limit_{{ $connection->id }}">Max collect ₹</label>
-                                <input id="usage_limit_{{ $connection->id }}" name="usage_limit" inputmode="decimal" value="{{ old('usage_limit', $connection->usage_limit ?? '10000000') }}" required>
-                            </div>
-                            <button class="btn small">Save limits</button>
-                        </form>
-                    </div>
-                @empty
-                    <p class="muted">Not connected</p>
-                @endforelse
-            </article>
-        @endforeach
+            </div>
+            <div class="intro-art">
+                <img src="{{ asset('images/merchant/hero.png') }}" alt="">
+            </div>
+        </section>
+
+        @if ($connectedCount)
+            <section class="card multi-link">
+                <span>{{ $connectedCount }} {{ $connectedCount === 1 ? 'merchant' : 'merchants' }} connected</span>
+                <a class="btn outline" href="{{ route('services.multi') }}">Manage Multi Merchants</a>
+            </section>
+        @endif
     </div>
+
+    <div id="merchant-list" hidden>
+        @foreach ([$general, $special] as $groupIndex => $group)
+            @continue($group->isEmpty())
+            @if ($groupIndex === 1)
+                <div class="merchant-divider"><span>Special &amp; Star Merchant</span></div>
+            @endif
+            <div @class(['merchant-grid', 'is-special' => $groupIndex === 1])>
+                @foreach ($group as $key => [$name, $type, $icon])
+                    @php $count = $connections->get($key, collect())->count(); @endphp
+                    <label class="merchant-tile">
+                        <input type="radio" name="merchant_type" value="{{ $key }}" data-href="{{ route('services.create', $key) }}" @checked($key === $merchants->keys()->first())>
+                        <img class="merchant-icon{{ in_array($key, ['upi', 'freecharge']) ? ' is-padded' : '' }}" src="{{ asset('images/merchant/'.$icon) }}" alt="">
+                        <span class="merchant-text">
+                            <strong>{{ $name }}</strong>
+                            <small>{{ $type }}{{ $count ? ' · '.$count.' connected' : '' }}</small>
+                        </span>
+                    </label>
+                @endforeach
+            </div>
+        @endforeach
+        <div class="merchant-next">
+            <a class="btn merchant-cta" href="{{ route('services.create', $merchants->keys()->first()) }}" data-merchant-next>Next {!! $arrow !!}</a>
+        </div>
+    </div>
+
+    @if (in_array(session('success'), ['Paytm Auto Business connected automatically.', 'BharatPe Auto connected.', 'Paytm Auto Business connected.', 'Payment service connected.', 'PhonePe store connected.'], true))
+        <div class="terms-modal" id="connected-modal">
+            <div class="terms-dialog" role="dialog" aria-modal="true" aria-labelledby="connected-title">
+                <div class="terms-body connected-body">
+                    <span class="connected-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    </span>
+                    <h5 id="connected-title">Your merchant account connected successfully.</h5>
+                    <hr>
+                    <p>Open <a href="{{ route('services.multi') }}">Multi Merchant</a> to enable this merchant and manage its limits.</p>
+                </div>
+                <div class="terms-foot">
+                    <button class="btn" type="button" data-connected-close>Ok I Understand</button>
+                </div>
+            </div>
+        </div>
+    @endif
+
+    <div class="terms-modal" id="terms-modal" hidden>
+        <div class="terms-dialog" role="dialog" aria-modal="true" aria-labelledby="terms-title">
+            <div class="terms-head">
+                <h5 id="terms-title">Terms and Conditions</h5>
+                <div class="terms-tools">
+                    <div class="terms-tabs">
+                        <button type="button" class="active" data-terms-lang="en">English</button>
+                        <button type="button" data-terms-lang="hi">Hindi</button>
+                    </div>
+                    <button type="button" class="terms-close" data-terms-close aria-label="Close">
+                        <svg viewBox="0 0 16 16"><path d="M.293.293a1 1 0 0 1 1.414 0L8 6.586 14.293.293a1 1 0 1 1 1.414 1.414L9.414 8l6.293 6.293a1 1 0 0 1-1.414 1.414L8 9.414l-6.293 6.293a1 1 0 0 1-1.414-1.414L6.586 8 .293 1.707a1 1 0 0 1 0-1.414z"/></svg>
+                    </button>
+                </div>
+            </div>
+            <div class="terms-body">
+                @foreach ($terms as $lang => $items)
+                    <div class="terms-list" data-terms-pane="{{ $lang }}" @if ($lang !== 'en') hidden @endif>
+                        @foreach ($items as $i => $text)
+                            <div class="terms-item">
+                                <img src="{{ asset('images/merchant/term-'.($i + 1).'.svg') }}" alt="">
+                                <p>{{ $text }}</p>
+                            </div>
+                        @endforeach
+                    </div>
+                @endforeach
+                <div class="terms-check">
+                    <input type="checkbox" id="accept-terms" checked>
+                    <label for="accept-terms">I have read and accept to the terms and conditions of Paynorr service.</label>
+                </div>
+            </div>
+            <div class="terms-foot">
+                <button class="btn" type="button" data-terms-accept>Agree And Continue</button>
+            </div>
+        </div>
+    </div>
+
     <script>
-        document.querySelectorAll('[data-edit-name]').forEach((button) => {
-            button.addEventListener('click', () => {
-                const form = document.getElementById('edit-name-' + button.dataset.editName);
-                if (! form) return;
-                const open = form.style.display !== 'none';
-                form.style.display = open ? 'none' : 'flex';
-                if (! open) form.querySelector('input[name="display_name"]')?.focus();
+        const merchantHome = document.getElementById('merchant-home');
+        const merchantList = document.getElementById('merchant-list');
+        const merchantBack = document.querySelector('[data-merchant-home]');
+        const merchantNext = document.querySelector('[data-merchant-next]');
+        const pageTitle = document.querySelector('.page-head h1');
+        const pageSub = document.querySelector('.page-head .page-sub');
+        const homeCopy = [pageTitle.textContent, pageSub.textContent];
+        const termsModal = document.getElementById('terms-modal');
+        const acceptTerms = document.getElementById('accept-terms');
+
+        const showMerchants = (show) => {
+            merchantHome.hidden = show;
+            merchantList.hidden = ! show;
+            merchantBack.hidden = ! show;
+            pageTitle.textContent = show ? 'Select Merchant' : homeCopy[0];
+            pageSub.textContent = show ? 'Select the Merchant App that you want to connect with the Paynorr' : homeCopy[1];
+            history.replaceState(null, '', show ? '#merchant-list' : location.pathname + location.search);
+            window.scrollTo(0, 0);
+        };
+        const toggleTerms = (open) => {
+            termsModal.hidden = ! open;
+            document.body.classList.toggle('modal-open', open);
+        };
+        const syncNext = () => {
+            const picked = merchantList.querySelector('input[name="merchant_type"]:checked');
+            if (picked) merchantNext.href = picked.dataset.href;
+        };
+
+        document.querySelector('[data-select-merchant]').addEventListener('click', () => toggleTerms(true));
+        document.querySelector('[data-terms-close]').addEventListener('click', () => toggleTerms(false));
+        termsModal.addEventListener('click', (event) => { if (event.target === termsModal) toggleTerms(false); });
+        document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && ! termsModal.hidden) toggleTerms(false); });
+        document.querySelectorAll('[data-terms-lang]').forEach((tab) => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('[data-terms-lang]').forEach((other) => other.classList.toggle('active', other === tab));
+                document.querySelectorAll('[data-terms-pane]').forEach((pane) => { pane.hidden = pane.dataset.termsPane !== tab.dataset.termsLang; });
             });
         });
-        document.querySelectorAll('[data-edit-limit]').forEach((button) => {
-            button.addEventListener('click', () => {
-                const form = document.getElementById('edit-limit-' + button.dataset.editLimit);
-                if (! form) return;
-                const open = form.style.display !== 'none';
-                form.style.display = open ? 'none' : 'flex';
-                if (! open) form.querySelector('input[name="min_amount"]')?.focus();
-            });
+        acceptTerms.addEventListener('change', () => acceptTerms.classList.remove('is-invalid'));
+        document.querySelector('[data-terms-accept]').addEventListener('click', () => {
+            if (! acceptTerms.checked) {
+                acceptTerms.classList.add('is-invalid');
+                acceptTerms.focus();
+                return;
+            }
+            toggleTerms(false);
+            showMerchants(true);
         });
+        merchantBack.addEventListener('click', (event) => { event.preventDefault(); showMerchants(false); });
+        merchantList.addEventListener('change', syncNext);
+        syncNext();
+        if (location.hash === '#merchant-list') {
+            showMerchants(true);
+            window.addEventListener('load', () => setTimeout(() => window.scrollTo(0, 0)));
+        }
     </script>
 @endsection

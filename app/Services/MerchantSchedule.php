@@ -314,7 +314,7 @@ class MerchantSchedule
 
     private function applyPlans(): array
     {
-        $activated = 0;
+        $activated = app(PlanService::class)->syncPending();
         $cancelled = 0;
         if (! Schema::hasTable('plan_orders')) return compact('activated', 'cancelled');
         foreach (DB::table('plan_orders')->where('status', 'pending')->get() as $plan) {

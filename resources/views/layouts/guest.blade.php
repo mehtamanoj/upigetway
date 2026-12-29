@@ -7,39 +7,49 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/site.css') }}?v=7">
+    <link rel="stylesheet" href="{{ asset('css/site.css') }}?v=12">
 </head>
 <body class="auth-page">
     <header class="site-header">
         <div class="wrap bar">
             <a class="logo" href="{{ url('/') }}">
-                <span class="logo-mark">P</span>
-                Paynorr
+                <img class="logo-icon" src="{{ asset('images/paynorr-mark.svg') }}" alt="">
+                <span>Paynorr</span>
             </a>
         </div>
     </header>
     <main class="auth-main">
         <div class="wrap auth-grid">
             <aside class="auth-side">
-                <div class="auth-illu">
-                    <img src="{{ asset('images/ug/genrate_qr.svg') }}" alt="login">
+                <div class="auth-side-inner">
+                    <div class="auth-illu">
+                        <img src="{{ asset('images/ug/genrate_qr.svg') }}" alt="login">
+                    </div>
+                    <p>Generate Dynamic QR Codes Instantly. Avoid mistakes, just scan the QR code and get the job done.</p>
                 </div>
-                <p>Generate Dynamic QR Codes Instantly. Avoid mistakes, just scan the QR code and get the job done.</p>
             </aside>
-            <section class="auth-form-wrap">
-                @include('partials.alerts')
-                @yield('content')
-            </section>
+            <div class="auth-col">
+                <section class="auth-form-wrap">
+                    @include('partials.alerts')
+                    @yield('content')
+                </section>
+            </div>
         </div>
     </main>
+    <div class="wrap auth-note">
+        <p>*Paynorr provides Dynamic QR Generating service. Paynorr does not offer payment gateway service, nor does it provide UPI ID and UPI Merchant account. Please read our policy and T&amp;C before using our services</p>
+    </div>
     <footer class="auth-footer">
         <div class="wrap">
-            <p>*Paynorr provides Dynamic QR Generating service. Paynorr does not offer payment gateway service, nor does it provide UPI ID and UPI Merchant account. Please read our policy and T&amp;C before using our services</p>
             <div class="rowline">
                 <span>© Paynorr {{ date('Y') }}, All Rights Reserved.</span>
+                <div class="auth-legal">
+                    <a href="{{ url('/') }}">Privacy Policy</a>
+                    <a href="{{ url('/') }}">T&amp;C</a>
+                </div>
             </div>
         </div>
     </footer>
-    <script src="{{ asset('js/site.js') }}?v=4"></script>
+    <script src="{{ asset('js/site.js') }}?v=8"></script>
 </body>
 </html>

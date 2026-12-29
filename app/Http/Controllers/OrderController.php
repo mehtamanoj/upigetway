@@ -1,6 +1,7 @@
 <?php
 namespace App\Http\Controllers;
 
+use App\Models\GatewayConnection;
 use App\Models\Order;
 use App\Services\MerchantSchedule;
 use App\Services\OrderService;
@@ -24,10 +25,26 @@ class OrderController extends Controller
 
     public function index(Request $request)
     {
+        foreach (['from', 'to'] as $key) {
+            if ($request->filled($key)) {
+                $request->merge([$key => $this->normalizeReportDate((string) $request->input($key))]);
+            }
+        }
+        if (! $request->exists('from') && ! $request->exists('to')) {
+            $request->merge([
+                'from' => now()->toDateString(),
+                'to' => now()->toDateString(),
+            ]);
+        }
+
         $filters = $request->validate([
             'status' => ['nullable', Rule::in(['PENDING', 'SUCCESS', 'FAILURE'])],
             'filter_by' => ['nullable', Rule::in(['amount', 'order_id', 'utr', 'mobile'])],
             'q' => ['nullable', 'string', 'max:100'],
+            'amount' => ['nullable', 'string', 'max:100'],
+            'client_txn_id' => ['nullable', 'string', 'max:100'],
+            'p_info' => ['nullable', 'string', 'max:255'],
+            'merchant_id' => ['nullable', 'integer'],
             'from' => ['nullable', 'date'],
             'to' => ['nullable', 'date', 'after_or_equal:from'],
         ]);
@@ -37,7 +54,11 @@ class OrderController extends Controller
         }
         $query->when($filters['status'] ?? null, fn ($q, $v) => $q->where('status', $v))
             ->when($filters['from'] ?? null, fn ($q, $v) => $q->whereDate('create_date', '>=', $v))
-            ->when($filters['to'] ?? null, fn ($q, $v) => $q->whereDate('create_date', '<=', $v));
+            ->when($filters['to'] ?? null, fn ($q, $v) => $q->whereDate('create_date', '<=', $v))
+            ->when(trim((string) ($filters['amount'] ?? '')), fn ($q, $v) => $q->where('amount', number_format((float) $v, 2, '.', '')))
+            ->when(trim((string) ($filters['client_txn_id'] ?? '')), fn ($q, $v) => $q->where('order_id', 'like', '%'.$v.'%'))
+            ->when(trim((string) ($filters['p_info'] ?? '')), fn ($q, $v) => $q->where('remark1', 'like', '%'.$v.'%'))
+            ->when($filters['merchant_id'] ?? null, fn ($q, $v) => $q->where('gateway_id', $v));
 
         $filterBy = $filters['filter_by'] ?? null;
         $value = trim((string) ($filters['q'] ?? ''));
@@ -61,7 +82,7 @@ class OrderController extends Controller
             'update_date'
         );
 
-        if ($request->boolean('export')) {
+        if ($request->boolean('export') || $request->input('export') === 'true') {
             return response()->streamDownload(function () use ($query) {
                 $file = fopen('php://output', 'w');
                 fputcsv($file, ['Order ID', 'Mobile No.', 'Customer Name', 'Amount', 'UTR', 'Status', 'Created', 'Updated']);
@@ -82,7 +103,29 @@ class OrderController extends Controller
             }, 'transactions.csv', ['Content-Type' => 'text/csv']);
         }
 
-        return view('orders.index', ['orders' => $query->latest('orders.id')->paginate(20)->withQueryString()]);
+        $successQuery = (clone $query)->where('orders.status', 'SUCCESS');
+        $merchants = $request->user()->isAdmin()
+            ? GatewayConnection::query()->orderBy('id')->get()
+            : $request->user()->gateways()->orderBy('id')->get();
+
+        return view('orders.index', [
+            'orders' => $query->latest('orders.id')->paginate(20)->withQueryString(),
+            'from' => $filters['from'] ?? null,
+            'to' => $filters['to'] ?? null,
+            'receivedAmount' => (clone $successQuery)->sum('orders.amount'),
+            'successCount' => (clone $successQuery)->count(),
+            'merchants' => $merchants,
+        ]);
+    }
+
+    private function normalizeReportDate(string $value): string
+    {
+        $value = trim($value);
+        if (preg_match('/^(\d{2})-(\d{2})-(\d{4})$/', $value, $parts) && checkdate((int) $parts[2], (int) $parts[1], (int) $parts[3])) {
+            return $parts[3].'-'.$parts[2].'-'.$parts[1];
+        }
+
+        return $value;
     }
 
     public function links(Request $request)

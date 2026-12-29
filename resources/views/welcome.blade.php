@@ -8,19 +8,19 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/site.css') }}?v=7">
+    <link rel="stylesheet" href="{{ asset('css/site.css') }}?v=9">
 </head>
 <body class="site-body">
-    <header class="site-header">
+    <header class="site-header" id="siteHeader">
         <div class="wrap bar">
             <a class="logo" href="{{ url('/') }}">
-                <span class="logo-mark">P</span>
-                Paynorr
+                <img class="logo-icon" src="{{ asset('images/paynorr-mark.svg') }}" alt="">
+                <span>Paynorr</span>
             </a>
             <button class="nav-toggle" type="button" aria-label="Open menu"><span></span></button>
             <div class="nav-actions">
                 @auth
-                    <a class="btn btn-muted" href="{{ route('dashboard') }}">Dashboard</a>
+                    <a class="btn btn-primary" href="{{ route('dashboard') }}">Dashboard</a>
                 @else
                     <a class="btn btn-muted" href="{{ route('login') }}">Login</a>
                     <a class="btn btn-primary" href="{{ route('register') }}">Create Account</a>
@@ -41,7 +41,12 @@
                 <a class="link-cta" href="{{ auth()->check() ? route('dashboard') : route('login') }}"><u>Start Accepting Payments &gt;</u></a>
             </div>
             <div class="hero-visual">
-                <img src="{{ asset('images/ug/landing_step_2.png') }}?v=8" alt="Dynamic QR checkout">
+                <div class="hero-stage">
+                    <img class="hero-frame active" src="{{ asset('images/ug/landing_step_1.png') }}" alt="Checkout on website">
+                    <img class="hero-frame" src="{{ asset('images/ug/landing_step_2.png') }}?v=8" alt="Dynamic QR on checkout">
+                    <img class="hero-frame" src="{{ asset('images/ug/landing_step_3.png') }}?v=8" alt="Pay with any UPI app">
+                    <img class="hero-frame" src="{{ asset('images/ug/landing_step_4.png') }}?v=8" alt="Payment verified">
+                </div>
             </div>
         </div>
     </section>
@@ -224,8 +229,8 @@
         <div class="wrap footer-grid">
             <div>
                 <a class="logo" href="{{ url('/') }}">
-                    <span class="logo-mark footer-mark">P</span>
-                    Paynorr
+                    <img class="logo-icon footer-icon" src="{{ asset('images/paynorr-mark.svg') }}" alt="">
+                    <span>Paynorr</span>
                 </a>
                 <p>Accept payments from your customers through our easy-to-use Dynamic QR code service, with 0% transaction fees.</p>
             </div>
@@ -242,6 +247,6 @@
             *Paynorr provides Dynamic QR Generating service. Paynorr does not offer payment gateway service, nor does it provide UPI ID and UPI Merchant account. Please read our policy and T&amp;C before using our services.
         </div>
     </footer>
-    <script src="{{ asset('js/site.js') }}?v=4"></script>
+    <script src="{{ asset('js/site.js') }}?v=7"></script>
 </body>
 </html>

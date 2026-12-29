@@ -26,6 +26,14 @@ class PaymentServiceController extends Controller
         return view('services.index', ['connections' => $connections->groupBy('provider')]);
     }
 
+    public function multi(Request $request)
+    {
+        $connections = $request->user()->gateways()->orderBy('id')->get()
+            ->each(fn (GatewayConnection $connection) => $connection->applyDefaultLimits());
+
+        return view('services.multi', compact('connections'));
+    }
+
     public function create(Request $request, string $provider)
     {
         abort_unless(array_key_exists($provider, config('payments.providers')), 404);

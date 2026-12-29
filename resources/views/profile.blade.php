@@ -1,57 +1,148 @@
-@extends('layouts.app', ['heading' => 'Payment Settings', 'subheading' => 'Update account details, checkout theme, callback URL, password, and API token.'])
+@php
+    $isAdminProfile = auth()->user()->isAdmin();
+@endphp
+@extends('layouts.app', [
+    'heading' => $isAdminProfile ? 'Profile' : 'Payment Settings',
+    'subheading' => $isAdminProfile ? 'Manage your account and security settings in one place' : 'Manage your payment settings and preferences in one place',
+])
 @section('content')
-    <div class="grid two-col">
-        <section class="card">
-            <h2>Account</h2>
-            <form method="POST" action="{{ route('profile.update') }}">
+    @php
+        $user = auth()->user();
+        $themes = ['theme_default' => 'Default', 'theme_1' => 'Teal', 'theme_2' => 'Blue', 'theme_3' => 'Dark'];
+        $theme = old('payment_theme', $user->payment_theme);
+        $theme = array_key_exists((string) $theme, $themes) ? $theme : 'theme_default';
+        $security = $errors->hasAny(['current_password', 'password']);
+    @endphp
+    <div class="settings-tabs" data-settings-tabs>
+        <button type="button" @class(['active' => ! $security]) data-tab="profile">{{ $isAdminProfile ? 'Profile' : 'Payment' }}</button>
+        <button type="button" @class(['active' => $security]) data-tab="security">Login &amp; Security</button>
+    </div>
+
+    <div data-tab-panel="profile" @if ($security) hidden @endif>
+        <form class="card settings-panel" method="POST" action="{{ route('profile.update') }}">
+            @csrf @method('PUT')
+            <div class="settings-main">
+                <h3>Checkout Settings</h3>
+                <p>Choose how your QR payment page looks and where customers go after payment.</p>
+                <hr>
+                <div class="form-grid is-single">
+                    <div>
+                        <label for="redirect_url">Redirect URL</label>
+                        <input id="redirect_url" name="redirect_url" type="url" value="{{ old('redirect_url', $user->redirect_url) }}" placeholder="https://example.com/paid">
+                        <span class="form-note">Customers are sent here after payment, or when they cancel.</span>
+                    </div>
+                    <div>
+                        <label for="callback_url">Webhook URL</label>
+                        <input id="callback_url" name="callback_url" type="url" value="{{ old('callback_url', $user->callback_url) }}" placeholder="https://example.com/webhook">
+                        <span class="form-note">Note: <small>URL must include protocol (https)</small></span>
+                    </div>
+                    <div>
+                        <label for="payment_theme">Checkout Theme<span class="req">*</span></label>
+                        <select id="payment_theme" name="payment_theme">
+                            @foreach ($themes as $value => $label)
+                                <option value="{{ $value }}" @selected($theme === $value)>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+
+                <h3 class="settings-next">Account Details</h3>
+                <p>Subscription ends {{ $user->expiry ? $user->expiry->format('d-m-Y') : 'not set' }}.</p>
+                <hr>
+                <div class="form-grid">
+                    <div>
+                        <label for="name">Name<span class="req">*</span></label>
+                        <input id="name" name="name" value="{{ old('name', $user->name) }}" required>
+                    </div>
+                    <div>
+                        <label for="email">Email<span class="req">*</span></label>
+                        <input id="email" name="email" type="email" value="{{ old('email', $user->email) }}" required>
+                    </div>
+                    <div>
+                        <label for="company">Company</label>
+                        <input id="company" name="company" value="{{ old('company', $user->company) }}">
+                    </div>
+                    <div>
+                        <label for="location">Location</label>
+                        <input id="location" name="location" value="{{ old('location', $user->location) }}">
+                    </div>
+                </div>
+                <button class="btn form-submit">Save Settings</button>
+            </div>
+            <div class="settings-preview">
+                <div class="checkout-preview {{ $theme }}" id="checkoutPreview" aria-hidden="true">
+                    <div class="cp-card">
+                        <div class="cp-head"><strong>{{ $user->company ?: $user->name }}</strong><span>Transfer to</span></div>
+                        <div class="cp-amount"><span>Total Amount</span><strong>₹ 100</strong></div>
+                        <div class="cp-qr">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v.01M14 21h.01M17 18v3M21 18v3"/></svg>
+                        </div>
+                        <div class="cp-foot"><span>Expire in <b>1:41</b></span><em>Cancel</em></div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div data-tab-panel="security" @unless ($security) hidden @endunless>
+        <div class="settings-pair">
+            <form class="card settings-panel is-plain" method="POST" action="{{ route('profile.password') }}">
                 @csrf @method('PUT')
-                <label for="name">Name</label>
-                <input id="name" name="name" value="{{ old('name', auth()->user()->name) }}" required>
-                <label for="email">Email</label>
-                <input id="email" name="email" type="email" value="{{ old('email', auth()->user()->email) }}" required>
-                <label for="company">Company</label>
-                <input id="company" name="company" value="{{ old('company', auth()->user()->company) }}">
-                <label for="location">Location</label>
-                <input id="location" name="location" value="{{ old('location', auth()->user()->location) }}">
-                <label for="callback_url">HTTPS callback URL</label>
-                <input id="callback_url" name="callback_url" type="url" value="{{ old('callback_url', auth()->user()->callback_url) }}">
-                <label for="redirect_url">Redirect URL</label>
-                <input id="redirect_url" name="redirect_url" type="url" value="{{ old('redirect_url', auth()->user()->redirect_url) }}" placeholder="https://example.com/paid">
-                <p class="muted">Customers are sent here after payment, or when they cancel.</p>
-                <label for="payment_theme">Checkout theme</label>
-                <select id="payment_theme" name="payment_theme">
-                    @foreach (['theme_default', 'theme_1', 'theme_2', 'theme_3'] as $theme)
-                        <option value="{{ $theme }}" @selected(old('payment_theme', auth()->user()->payment_theme) === $theme)>{{ $theme }}</option>
-                    @endforeach
-                </select>
-                <p class="muted">Subscription ends {{ auth()->user()->expiry?->toDateString() ?: 'not set' }}.</p>
-                <button class="btn">Save profile</button>
+                <div class="settings-main">
+                    <h3>Password</h3>
+                    <p>Change the password you use to sign in.</p>
+                    <hr>
+                    <div class="form-grid is-single">
+                        <div>
+                            <label for="current_password">Current Password<span class="req">*</span></label>
+                            <input id="current_password" name="current_password" type="password" placeholder="Enter current password" required>
+                        </div>
+                        <div>
+                            <label for="password">New Password<span class="req">*</span></label>
+                            <input id="password" name="password" type="password" placeholder="Enter new password" minlength="8" required>
+                        </div>
+                        <div>
+                            <label for="password_confirmation">Confirm Password<span class="req">*</span></label>
+                            <input id="password_confirmation" name="password_confirmation" type="password" placeholder="Enter new password again" minlength="8" required>
+                        </div>
+                    </div>
+                    <button class="btn form-submit">Change Password</button>
+                </div>
             </form>
-        </section>
-        <div class="grid">
-            <section class="card">
-                <h2>Password</h2>
-                <form method="POST" action="{{ route('profile.password') }}">
-                    @csrf @method('PUT')
-                    <label for="current_password">Current password</label>
-                    <input id="current_password" name="current_password" type="password" required>
-                    <label for="password">New password</label>
-                    <input id="password" name="password" type="password" required>
-                    <label for="password_confirmation">Confirm password</label>
-                    <input id="password_confirmation" name="password_confirmation" type="password" required>
-                    <button class="btn" style="margin-top: 16px;">Change password</button>
-                </form>
-            </section>
-            <section class="card">
-                <h2>API token</h2>
-                <p class="muted" style="word-break: break-all;">{{ auth()->user()->user_token }}</p>
-                <form method="POST" action="{{ route('profile.token') }}">
-                    @csrf
-                    <label for="token_password">Current password</label>
-                    <input id="token_password" name="current_password" type="password" required>
-                    <button class="btn secondary" style="margin-top: 16px;">Replace token</button>
-                </form>
-            </section>
+            <form class="card settings-panel is-plain" method="POST" action="{{ route('profile.token') }}">
+                @csrf
+                <div class="settings-main">
+                    <h3>API Key</h3>
+                    <p>Your current API key will stop working after replacement.</p>
+                    <hr>
+                    <div class="form-grid is-single">
+                        <div>
+                            <label for="api_token">Key</label>
+                            <input id="api_token" type="text" value="{{ $user->user_token }}" disabled>
+                        </div>
+                        <div>
+                            <label for="token_password">Current Password<span class="req">*</span></label>
+                            <input id="token_password" name="current_password" type="password" placeholder="Enter current password" required>
+                        </div>
+                    </div>
+                    <button class="btn outline form-submit">Replace API Key</button>
+                </div>
+            </form>
         </div>
     </div>
+    <script>
+        const tabs = document.querySelector('[data-settings-tabs]');
+        tabs?.querySelectorAll('[data-tab]').forEach((button) => {
+            button.addEventListener('click', () => {
+                tabs.querySelectorAll('[data-tab]').forEach((item) => item.classList.toggle('active', item === button));
+                document.querySelectorAll('[data-tab-panel]').forEach((panel) => {
+                    panel.hidden = panel.getAttribute('data-tab-panel') !== button.dataset.tab;
+                });
+            });
+        });
+        if (location.hash === '#security') tabs?.querySelector('[data-tab="security"]')?.click();
+        document.getElementById('payment_theme').addEventListener('change', (event) => {
+            document.getElementById('checkoutPreview').className = 'checkout-preview ' + event.target.value;
+        });
+    </script>
 @endsection

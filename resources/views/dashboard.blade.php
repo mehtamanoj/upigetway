@@ -1,166 +1,103 @@
 @extends('layouts.app', [
-    'heading' => $admin ? 'Overview' : 'Dashboard',
-    'subheading' => $admin ? 'Totals for every merchant on the platform.' : 'Track today’s collections, pending payments, and recent orders.',
+    'title' => 'Dashboard',
+    'heading' => $admin ? 'Overview' : 'Welcome, '.auth()->user()->name,
+    'subheading' => $admin ? 'Totals for every merchant on the platform.' : 'Create dynamic QR codes instantly with our QR service.',
 ])
-@section('actions')
-    @unless ($admin)
-        <div class="links">
-            <a class="btn" href="{{ route('orders.links') }}">Create payment link</a>
-            <a class="btn secondary" href="{{ route('services.index') }}">Connect Merchant</a>
-        </div>
-    @endunless
-@endsection
 @section('content')
+    @php
+        $money = function ($value) {
+            $amount = (float) $value;
+            return '₹ '.((floor($amount) == $amount) ? number_format($amount, 0) : number_format($amount, 2));
+        };
+        $statusLabels = ['PENDING' => 'Pending', 'SUCCESS' => 'Success', 'FAILURE' => 'Failure'];
+        $feather = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+    @endphp
     @if ($admin)
-        <section class="grid stats">
-            <article class="card stat">
-                <div class="stat-icon ok">₹</div>
-                <div>
-                    <span class="stat-label">Today's revenue</span>
-                    <strong>₹{{ number_format((float) $todayPaid, 2) }}</strong>
-                    <span class="stat-note">Successful collections today</span>
-                </div>
-            </article>
-            <article class="card stat">
-                <div class="stat-icon">✓</div>
-                <div>
-                    <span class="stat-label">Successful today</span>
-                    <strong>{{ $todayPaidCount }}</strong>
-                    <span class="stat-note">Paid orders today</span>
-                </div>
-            </article>
-            <article class="card stat">
-                <div class="stat-icon warn">…</div>
-                <div>
-                    <span class="stat-label">Pending today</span>
-                    <strong>₹{{ number_format((float) $todayPending, 2) }}</strong>
-                    <span class="stat-note">Awaiting confirmation</span>
-                </div>
-            </article>
-            <article class="card stat">
-                <div class="stat-icon">×</div>
-                <div>
-                    <span class="stat-label">Failed today</span>
-                    <strong>₹{{ number_format((float) $todayFailed, 2) }}</strong>
-                    <span class="stat-note">Unsuccessful payments</span>
-                </div>
-            </article>
-        </section>
-        <section class="grid stats" style="margin-top: 16px;">
-            <article class="card stat">
-                <div class="stat-icon info">M</div>
-                <div>
-                    <span class="stat-label">Merchants</span>
-                    <strong><a href="{{ route('admin.agents') }}">{{ $merchants }}</a></strong>
-                </div>
-            </article>
-            <article class="card stat">
-                <div class="stat-icon warn">T</div>
-                <div>
-                    <span class="stat-label">Open tickets</span>
-                    <strong>{{ $openTickets }}</strong>
-                </div>
-            </article>
-            <article class="card stat">
-                <div class="stat-icon">P</div>
-                <div>
-                    <span class="stat-label">Pending payouts</span>
-                    <strong>{{ $pendingPayouts }}</strong>
-                </div>
-            </article>
-            <article class="card stat">
-                <div class="stat-icon ok">%</div>
-                <div>
-                    <span class="stat-label">Success rate</span>
-                    <strong>{{ $successRate }}%</strong>
-                </div>
-            </article>
+        <section class="txn-metrics is-four">
+            @include('partials.metric', ['icon' => 'amount', 'value' => $money($todayPaid), 'label' => "Today's Revenue"])
+            @include('partials.metric', ['icon' => 'success', 'value' => $todayPaidCount, 'label' => 'Successful Today'])
+            @include('partials.metric', ['icon' => 'pending', 'value' => $money($todayPending), 'label' => 'Pending Today'])
+            @include('partials.metric', ['icon' => 'failure', 'value' => $money($todayFailed), 'label' => 'Failed Today'])
+            @include('partials.metric', ['icon' => 'store', 'value' => $merchants, 'label' => 'Merchants'])
+            @include('partials.metric', ['icon' => 'receipt', 'value' => $openTickets, 'label' => 'Open Tickets'])
+            @include('partials.metric', ['icon' => 'date', 'value' => $pendingPayouts, 'label' => 'Pending Payouts'])
+            @include('partials.metric', ['icon' => 'success', 'value' => $successRate.'%', 'label' => 'Success Rate'])
         </section>
     @else
-        <section class="grid stats">
-            <article class="card stat">
-                <div class="stat-icon ok">₹</div>
-                <div>
-                    <span class="stat-label">Today receive amount</span>
-                    <strong>₹{{ number_format((float) $todayPaid, 2) }}</strong>
-                    <span class="stat-note">Successful collections today</span>
+        @php
+            $expiry = auth()->user()->expiry;
+            $daysLeft = $expiry ? ($expiry->lt(today()) ? 0 : (int) today()->diffInDays($expiry)) : null;
+            $usedPct = $total > 0 ? round($successCount / $total * 100) : 0;
+            $planName = $daysLeft ? 'Active Plan' : 'Merchant';
+        @endphp
+        <section class="promo-list">
+            <article class="card api-banner promo-banner is-plan">
+                <div class="api-banner-art"><img src="{{ asset('images/dash/plan.png') }}" alt=""></div>
+                <div class="api-banner-copy">
+                    <h5>
+                        @if ($daysLeft === null)
+                            Your plan is not set on your Paynorr account.
+                        @elseif ($daysLeft === 0)
+                            Your plan has expired on your Paynorr account.
+                        @else
+                            {{ $daysLeft }}-day plan is active on your Paynorr account.
+                        @endif
+                    </h5>
+                    <div>Start accepting UPI payments with 0% transaction fees today!</div>
+                </div>
+                <div class="api-banner-action">
+                    <a class="promo-action" href="{{ route('wallet.index') }}">
+                        <svg {!! $feather !!}><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+                        <u>View Plan</u>
+                    </a>
                 </div>
             </article>
-            <article class="card stat">
-                <div class="stat-icon">✓</div>
-                <div>
-                    <span class="stat-label">Today success transactions</span>
-                    <strong>{{ $todayPaidCount }}</strong>
-                    <span class="stat-note">Paid orders today</span>
+            <article class="card api-banner promo-banner is-updates">
+                <div class="api-banner-art"><img src="{{ asset('images/dash/updates.png') }}" alt=""></div>
+                <div class="api-banner-copy">
+                    <h5>Stay Connected, Stay Updated</h5>
+                    <div>Contact our support team to get help with your Paynorr account and never miss an important update.</div>
+                </div>
+                <div class="api-banner-action">
+                    <a class="promo-action" href="{{ route('support.index') }}">
+                        <svg {!! $feather !!}><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                        <u>Contact Support</u>
+                    </a>
                 </div>
             </article>
-            <article class="card stat">
-                <div class="stat-icon warn">…</div>
-                <div>
-                    <span class="stat-label">Today pending transactions</span>
-                    <strong>{{ $todayPendingCount }}</strong>
-                    <span class="stat-note">Awaiting confirmation</span>
+            <article class="card api-banner promo-banner is-merchant">
+                <div class="api-banner-art"><img src="{{ asset('images/ug/pos.png') }}" alt=""></div>
+                <div class="api-banner-copy">
+                    <h5>Connect your merchant app</h5>
+                    <div>Start accepting UPI payments with dynamic QR codes and 0% transaction fee.</div>
+                </div>
+                <div class="api-banner-action">
+                    <a class="promo-action" href="{{ route('services.index') }}">
+                        <svg {!! $feather !!}><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                        <u>Connect Merchant</u>
+                    </a>
                 </div>
             </article>
-            <article class="card stat">
-                <div class="stat-icon warn">₹</div>
-                <div>
-                    <span class="stat-label">Pending amount today</span>
-                    <strong>₹{{ number_format((float) $todayPending, 2) }}</strong>
-                    <span class="stat-note">Open payment amount</span>
-                </div>
-            </article>
+        </section>
+
+        <section class="txn-metrics is-three today-metrics">
+            @include('partials.metric', ['icon' => 'amount', 'value' => $money($todayPaid), 'label' => 'Today Receive Amount'])
+            @include('partials.metric', ['icon' => 'success', 'value' => $todayPaidCount, 'label' => 'Today Success Transaction'])
+            @include('partials.metric', ['icon' => 'pending', 'value' => $todayPendingCount, 'label' => 'Today Pending Transaction'])
         </section>
     @endif
 
-    <section class="grid stats" style="margin-top: 16px;">
-        <article class="card stat">
-            <div class="stat-icon info">#</div>
-            <div>
-                <span class="stat-label">Orders</span>
-                <strong>{{ $total }}</strong>
-                <span class="stat-note">All-time orders</span>
-            </div>
-        </article>
-        <article class="card stat">
-            <div class="stat-icon ok">₹</div>
-            <div>
-                <span class="stat-label">Paid</span>
-                <strong>₹{{ number_format((float) $paid, 2) }}</strong>
-                <span class="stat-note">All-time successful amount</span>
-            </div>
-        </article>
-        <article class="card stat">
-            <div class="stat-icon warn">₹</div>
-            <div>
-                <span class="stat-label">Pending</span>
-                <strong>₹{{ number_format((float) $pending, 2) }}</strong>
-                <span class="stat-note">All-time pending amount</span>
-            </div>
-        </article>
-        <article class="card stat">
-            <div class="stat-icon">₹</div>
-            <div>
-                <span class="stat-label">Paid today</span>
-                <strong>₹{{ number_format((float) $today, 2) }}</strong>
-                <span class="stat-note">Successful amount today</span>
-            </div>
-        </article>
-    </section>
-
     <div class="dash-grid">
-        <section class="card">
+        <section class="card chart-card">
             <div class="card-head">
-                <div>
-                    <h2>Last 30 days — success amount</h2>
-                    <p class="muted">Daily total of successful payments.</p>
-                </div>
+                <h2>Last 10 Days Statistics</h2>
             </div>
+            <div class="chart-legend"><i class="dot"></i>Received Amount</div>
             <div class="chart-wrap">
-                <canvas id="successAmountChart" height="120" aria-label="Success amount last 30 days"></canvas>
+                <canvas id="successAmountChart" aria-label="Success amount last 10 days"></canvas>
             </div>
         </section>
-        <div class="grid">
+        <div class="dash-side">
             @if ($announcements->isNotEmpty())
                 <section class="card announce">
                     <div class="card-head"><h2>Announcements</h2></div>
@@ -169,60 +106,95 @@
                     @endforeach
                 </section>
             @endif
-            <section class="card">
-                <div class="card-head"><h2>Quick actions</h2></div>
-                <div class="quick-list">
-                    @if ($admin)
+            @unless ($admin)
+                <section class="card qr-stats">
+                    <div class="card-head">
+                        <h2>QR Transactions Statistics</h2>
+                        <details class="qr-plan">
+                            <summary aria-label="Select Active Subscription">
+                                <svg {!! $feather !!}><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+                            </summary>
+                            <div class="qr-plan-menu">
+                                <span>Select Active Subscription</span>
+                                <strong>{{ $planName }}</strong>
+                            </div>
+                        </details>
+                    </div>
+                    <div class="qr-chart-wrap">
+                        <canvas id="qrStatsChart" aria-label="QR usage"></canvas>
+                        <div class="qr-center"><span>{{ $planName }}</span><strong>{{ $usedPct }}%</strong></div>
+                    </div>
+                    <div class="qr-meta">
+                        <div class="qr-meta-row">
+                            <div>
+                                <span><i class="dot"></i>Total QR</span>
+                                <strong>{{ $total }}</strong>
+                            </div>
+                            <div>
+                                <span><i class="dot light"></i>Used QR</span>
+                                <strong>{{ $successCount }}</strong>
+                            </div>
+                        </div>
+                        <div>
+                            <span><i class="dot light"></i>Plan Expire</span>
+                            <strong>{{ $daysLeft === null ? 'Not set' : $daysLeft.' days left' }}</strong>
+                        </div>
+                    </div>
+                </section>
+            @else
+                <section class="card">
+                    <div class="card-head"><h2>Quick Actions</h2></div>
+                    <div class="quick-list">
                         <a href="{{ route('admin.agents') }}"><span>Agents</span><span>→</span></a>
                         <a href="{{ route('orders.index') }}"><span>All orders</span><span>→</span></a>
                         <a href="{{ route('admin.payouts') }}"><span>Payouts</span><span>→</span></a>
                         <a href="{{ route('support.index') }}"><span>Support</span><span>→</span></a>
-                    @else
-                        <a href="{{ route('services.index') }}"><span>Connect Merchant</span><span>→</span></a>
-                        <a href="{{ route('orders.links') }}"><span>Payment links</span><span>→</span></a>
-                        <a href="{{ route('payments.report') }}"><span>Payment Report</span><span>→</span></a>
-                        <a href="{{ route('developers') }}"><span>API Keys & Webhooks</span><span>→</span></a>
-                        <a href="{{ route('profile.edit') }}"><span>Payment Settings</span><span>→</span></a>
-                    @endif
-                </div>
-            </section>
+                    </div>
+                </section>
+            @endunless
         </div>
     </div>
 
-    <section class="card table-wrap" style="margin-top: 16px;">
+    <section class="card pay-report-card activity-card">
         <div class="card-head">
-            <div>
-                <h2>{{ $admin ? 'Latest platform orders' : 'Recent orders' }}</h2>
-                <p class="muted">Latest 10 orders on this account.</p>
-            </div>
-            <a class="btn secondary small" href="{{ route('orders.index') }}">View all</a>
+            <h2>{{ $admin ? 'Latest Platform Orders' : 'Today Activity' }}</h2>
+            <a class="btn btn-outline" href="{{ route('orders.index') }}">View All Transactions</a>
         </div>
-        <table>
-            <thead>
-                <tr>
-                    <th>Order</th>
-                    @if ($admin)<th>Merchant</th>@endif
-                    <th>Amount</th>
-                    <th>Status</th>
-                    <th>Service</th>
-                    <th>Created</th>
-                </tr>
-            </thead>
-            <tbody>
-            @forelse ($orders as $order)
-                <tr>
-                    <td><a href="{{ route('orders.show', $order) }}">{{ $order->order_id }}</a></td>
-                    @if ($admin)<td>{{ $order->user->name ?? '—' }}</td>@endif
-                    <td>₹{{ number_format((float) $order->amount, 2) }}</td>
-                    <td><span class="badge {{ $order->status }}">{{ $order->status }}</span></td>
-                    <td>{{ $order->method }}</td>
-                    <td>{{ $order->create_date }}</td>
-                </tr>
-            @empty
-                <tr><td colspan="{{ $admin ? 6 : 5 }}" class="muted">No orders yet.</td></tr>
-            @endforelse
-            </tbody>
-        </table>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th class="col-index">#</th>
+                            @if ($admin)<th>Merchant</th>@endif
+                            <th>Customer Name</th>
+                            <th>Client Txn ID</th>
+                            <th>Amount</th>
+                            <th class="col-status">Status</th>
+                            <th class="col-date">Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @php $activity = $admin ? $orders : $todayOrders; @endphp
+                    @forelse ($activity as $order)
+                        <tr>
+                            <td class="col-index">{{ $loop->iteration }}</td>
+                            @if ($admin)<td>{{ $order->user->name ?? '—' }}</td>@endif
+                            <td>{{ $order->customer_name ?: '—' }}</td>
+                            <td><a href="{{ route('orders.show', $order) }}">{{ $order->order_id }}</a></td>
+                            <td>{{ $money($order->amount) }}</td>
+                            <td><span class="badge {{ $order->status }}">{{ $statusLabels[$order->status] ?? $order->status }}</span></td>
+                            <td>{{ $order->create_date ? $order->create_date->format('d-m-Y h:i A') : '—' }}</td>
+                        </tr>
+                    @empty
+                        @if ($admin)
+                            <tr><td colspan="7" class="pay-report-empty">No Transaction Found</td></tr>
+                        @endif
+                    @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </section>
 @endsection
 
@@ -233,46 +205,57 @@
     const labels = @json($chartLabels);
     const values = @json($chartValues);
     const canvas = document.getElementById('successAmountChart');
-    if (!canvas || typeof Chart === 'undefined') return;
-    new Chart(canvas, {
-        type: 'line',
-        data: {
-            labels,
-            datasets: [{
-                label: 'Success amount (₹)',
-                data: values,
-                borderColor: '#15715a',
-                backgroundColor: 'rgba(21, 113, 90, 0.12)',
-                fill: true,
-                tension: 0.35,
-                pointRadius: 3,
-                pointHoverRadius: 5,
-            }],
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: true,
-            plugins: {
-                legend: { display: false },
-                tooltip: {
-                    callbacks: {
-                        label: (ctx) => '₹' + Number(ctx.parsed.y).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
-                    },
+    if (typeof Chart === 'undefined') return;
+    Chart.defaults.font.family = '"DM Sans", sans-serif';
+    if (canvas) {
+        const peak = Math.max(0, ...values.map(Number));
+        new Chart(canvas, {
+            type: 'bar',
+            data: {
+                labels,
+                datasets: [{
+                    label: 'Received Amount',
+                    data: values,
+                    backgroundColor: '#15715a',
+                    borderRadius: 4,
+                    maxBarThickness: 28,
+                }],
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { grid: { display: false }, border: { color: '#e0e0e0' }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 10, color: '#373d3f' } },
+                    y: { beginAtZero: true, max: peak <= 2 ? 2 : undefined, suggestedMax: Math.max(2, peak), border: { display: false }, ticks: { color: '#373d3f', stepSize: peak <= 2 ? 0.4 : undefined, callback: (value) => Number(value).toFixed(1) }, grid: { color: '#e0e0e0' } },
                 },
             },
-            scales: {
-                x: {
-                    grid: { display: false },
-                    ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 10 },
-                },
-                y: {
-                    beginAtZero: true,
-                    ticks: {
-                        callback: (v) => '₹' + Number(v).toLocaleString('en-IN'),
-                    },
-                },
+        });
+    }
+    const qr = document.getElementById('qrStatsChart');
+    if (qr) {
+        const used = {{ (int) $successCount }};
+        const total = {{ (int) $total }};
+        new Chart(qr, {
+            type: 'doughnut',
+            data: {
+                datasets: [{
+                    data: total > 0 ? [used, Math.max(total - used, 0)] : [0, 1],
+                    backgroundColor: ['#15715a', '#f2f2f2'],
+                    borderWidth: 0,
+                    borderRadius: 8,
+                }],
             },
-        },
+            options: {
+                cutout: '88%',
+                layout: { padding: 16 },
+                plugins: { legend: { display: false }, tooltip: { enabled: false } },
+            },
+        });
+    }
+    const plan = document.querySelector('.qr-plan');
+    document.addEventListener('click', (event) => {
+        if (plan && plan.open && !plan.contains(event.target)) plan.open = false;
     });
 })();
 </script>

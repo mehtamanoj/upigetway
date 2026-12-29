@@ -10,52 +10,64 @@
     <style>
         * { box-sizing: border-box; }
         body {
-            margin: 0;
-            min-height: 100vh;
-            display: grid;
-            place-items: center;
-            padding: 24px;
-            background: #f3f4f6;
-            color: #4b5563;
-            font-family: "DM Sans", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+            --accent: #15715a; --page: #f4f6f8; --card: #fff; --ink: #262a2e; --muted: #6f6f6f; --line: #eaeaea;
+            margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 24px 16px; background: var(--page); color: var(--ink);
+            font-family: "DM Sans", "Segoe UI", ui-sans-serif, system-ui, sans-serif; font-size: 16px; line-height: 24px;
         }
-        .pay-card {
-            width: min(360px, 100%);
-            background: #fff;
-            border-radius: 16px;
-            overflow: hidden;
-            border: 1px solid #e5e7eb;
-            box-shadow: 0 16px 40px rgba(17, 24, 39, .08);
-        }
-        .pay-head { background: #15715a; color: #fff; padding: 22px 20px 18px; }
-        .pay-head strong { display: block; font-size: 1.15rem; font-weight: 700; }
-        .pay-head span { display: block; margin-top: 8px; color: #d1fae5; font-size: .95rem; }
-        .pay-body { padding: 18px 18px 8px; text-align: center; }
-        .qr { width: min(280px, 100%); height: auto; display: block; margin: 0 auto; }
-        .until { margin: 18px 0 8px; color: #6b7280; font-size: .95rem; }
-        .cancel { display: inline-block; margin: 28px 0 18px; color: #6b7280; text-decoration: none; font-size: 1rem; }
-        .done { padding: 28px 20px 32px; text-align: center; }
-        .done a { color: #15715a; }
-        .pay-actions { padding: 0 18px 8px; }
-        .gpay-btn { display: block; margin: 0 0 14px; padding: 11px 12px; border-radius: 8px; background: #1a73e8; color: #fff; text-align: center; text-decoration: none; font-weight: 650; }
-        .utr-form { text-align: left; margin: 8px 0 12px; }
-        .utr-form label { display: block; margin-bottom: 6px; color: #5b6570; font-size: .9rem; }
-        .utr-form input { width: 100%; border: 1px solid #d5dde6; border-radius: 8px; padding: 10px 12px; font: inherit; }
-        .utr-form button { width: 100%; margin-top: 10px; border: 0; border-radius: 8px; padding: 11px 12px; background: #1a73e8; color: #fff; font: inherit; font-weight: 650; cursor: pointer; }
-        .flash { margin: 0 18px 12px; color: #0b6b3a; font-size: .9rem; text-align: center; }
-        .errors { margin: 0 18px 12px; color: #b42318; font-size: .9rem; text-align: center; }
+        body.theme_1 { --accent: #007d88; }
+        body.theme_2 { --accent: #2563eb; }
+        body.theme_3 { --accent: #34d399; --page: #111827; --card: #1f2937; --ink: #f3f4f6; --muted: #9ca3af; --line: #374151; }
+        .pay-card { width: min(400px, 100%); background: var(--card); border-top: 4px solid var(--accent); border-radius: 8px; overflow: hidden; box-shadow: 0 8px 30px rgba(17, 24, 39, .08); }
+        .pay-head { padding: 24px 20px 16px; text-align: center; border-bottom: 1px solid var(--line); }
+        .pay-head strong { display: block; font-size: 22px; line-height: 28px; font-weight: 600; overflow-wrap: anywhere; }
+        .pay-head span { display: block; margin-top: 4px; color: var(--muted); font-size: 14px; line-height: 21px; }
+        .pay-amount { display: grid; grid-template-columns: 1fr 1fr; text-align: center; border-bottom: 1px solid var(--line); }
+        .pay-amount span { display: flex; align-items: center; justify-content: center; padding: 16px 8px; font-weight: 600; }
+        .pay-amount strong { padding: 14px 8px; border-left: 1px solid var(--line); color: var(--accent); font-size: 24px; line-height: 32px; font-weight: 700; }
+        .pay-body { padding: 20px; text-align: center; }
+        .qr { width: min(300px, 100%); height: auto; aspect-ratio: 1; display: block; margin: 0 auto; background: #fff; border-radius: 4px; }
+        .pay-actions { padding: 0 20px 20px; }
+        .gpay-btn { display: block; margin: 0 0 14px; padding: 10px 12px; border-radius: 6px; background: #1a73e8; color: #fff; text-align: center; text-decoration: none; font-weight: 500; }
+        .utr-form { text-align: left; }
+        .utr-form label { display: block; margin-bottom: 8px; font-size: 14px; line-height: 21px; }
+        .utr-form input { width: 100%; border: 1px solid #d8d8d8; border-radius: 6px; padding: 6px 12px; font: inherit; color: #262a2e; background: #fff; }
+        .utr-form input:focus { outline: none; border-color: var(--accent); }
+        .utr-form button { width: 100%; margin-top: 12px; border: 0; border-radius: 6px; padding: 8px 12px; background: var(--accent); color: #fff; font: inherit; font-weight: 500; cursor: pointer; }
+        body.theme_3 .utr-form button { color: #111827; }
+        .flash, .errors { margin: 0 0 12px; font-size: 14px; line-height: 21px; text-align: center; }
+        .flash { color: #199b7b; }
+        .errors { color: #e35151; }
+        .pay-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; border-top: 1px solid var(--line); }
+        .until { margin: 0; color: var(--muted); }
+        .until span { margin-left: 6px; color: var(--ink); font-weight: 600; }
+        .cancel { display: inline-block; padding: 6px 16px; border-radius: 6px; background: #fde8e8; color: #e35151; text-decoration: none; font-weight: 500; }
+        .done { padding: 32px 20px; text-align: center; }
+        .done-icon { display: grid; place-items: center; width: 64px; height: 64px; margin: 0 auto 16px; border-radius: 50%; background: #e35151; color: #fff; font-size: 30px; }
+        .done-icon.ok { background: #199b7b; }
+        .done h1 { margin: 0 0 4px; font-size: 22px; line-height: 28px; font-weight: 600; }
+        .done p { margin: 0; color: var(--muted); }
+        .continue { display: inline-block; margin-top: 20px; padding: 6px 16px; border-radius: 6px; background: var(--accent); color: #fff; text-decoration: none; }
+        .powered { margin-top: 16px; color: var(--muted); font-size: 12px; line-height: 18px; }
     </style>
 </head>
-<body>
+@php
+    $checkoutTheme = $order->user?->payment_theme;
+    $checkoutTheme = in_array($checkoutTheme, ['theme_1', 'theme_2', 'theme_3'], true) ? $checkoutTheme : 'theme_default';
+@endphp
+<body class="{{ $checkoutTheme }}">
     <main class="pay-card">
         <div class="pay-head">
             <strong>{{ $payeeName }}</strong>
-            <span>Scan to pay ₹ {{ $amountLabel }}</span>
+            <span>Transfer to</span>
+        </div>
+        <div class="pay-amount">
+            <span>Total Amount</span>
+            <strong>₹ {{ $amountLabel }}</strong>
         </div>
         @if ($order->status === 'PENDING')
             <div class="pay-body">
                 <img class="qr" src="{{ route('checkout.qr', $link->link_token) }}" alt="UPI QR code">
-                <p class="until">Valid until <span id="remaining">--:--</span></p>
             </div>
             @if (($provider ?? '') === 'googlepay' || ! empty($needsUtr))
                 <div class="pay-actions">
@@ -78,15 +90,20 @@
                     @endif
                 </div>
             @endif
-            @if ($redirectUrl)
-                <div style="text-align: center;"><a class="cancel" href="{{ $redirectUrl }}{{ str_contains($redirectUrl, '?') ? '&' : '?' }}{{ http_build_query(['status' => 'CANCELLED', 'order_id' => $order->order_id]) }}">Cancel the Transaction</a></div>
-            @endif
+            <div class="pay-foot">
+                <p class="until">Expire in<span id="remaining">--:--</span></p>
+                @if ($redirectUrl)
+                    <a class="cancel" href="{{ $redirectUrl }}{{ str_contains($redirectUrl, '?') ? '&' : '?' }}{{ http_build_query(['status' => 'CANCELLED', 'order_id' => $order->order_id]) }}">Cancel</a>
+                @endif
+            </div>
         @else
             @php $doneUrl = $redirectUrl ? $redirectUrl.(str_contains($redirectUrl, '?') ? '&' : '?').http_build_query(['status' => $order->status, 'order_id' => $order->order_id]) : null; @endphp
             <div class="done">
-                <p>Payment {{ strtolower($order->status) }}.</p>
+                <div class="done-icon{{ $order->status === 'SUCCESS' ? ' ok' : '' }}">{{ $order->status === 'SUCCESS' ? '✓' : '×' }}</div>
+                <h1>{{ $order->status === 'SUCCESS' ? 'Payment Successful' : 'Payment '.ucfirst(strtolower($order->status)) }}</h1>
+                <p>Order ID: {{ $order->order_id }}</p>
                 @if ($doneUrl)
-                    <p><a class="cancel" href="{{ $doneUrl }}">Continue</a></p>
+                    <a class="continue" href="{{ $doneUrl }}">Continue</a>
                 @endif
             </div>
             @if ($doneUrl)
@@ -94,6 +111,7 @@
             @endif
         @endif
     </main>
+    <div class="powered">Powered by Paynorr</div>
 @if ($order->status === 'PENDING')
 <script>
     const statusUrl = @json(route('checkout.status', $link->link_token));

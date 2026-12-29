@@ -1,6 +1,7 @@
 @extends('layouts.guest', ['title' => 'Forgot Password'])
 @section('content')
     <h1>Forgot Password</h1>
+
     <form method="POST" action="{{ route('password.email') }}">
         @csrf
         <label for="email">Email</label>

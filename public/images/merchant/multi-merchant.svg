@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="482" height="276" viewBox="0 0 482 276" font-family="Arial, sans-serif">
+  <g id="row">
+    <rect x="2" y="2" width="478" height="82" rx="10" fill="#fff" stroke="#eaeaea" stroke-width="2"/>
+    <rect x="24" y="26" width="30" height="34" rx="6" fill="#199b7b"/>
+    <rect x="31" y="34" width="16" height="6" rx="2" fill="#15715a"/>
+    <rect x="31" y="45" width="10" height="4" rx="2" fill="#15715a"/>
+    <rect x="84" y="28" width="170" height="10" rx="5" fill="#eaeaea"/>
+    <rect x="84" y="48" width="90" height="10" rx="5" fill="#eaeaea"/>
+    <text x="420" y="48" text-anchor="end" font-size="13" font-weight="700" fill="#15715a">Connected</text>
+    <rect x="428" y="34" width="34" height="18" rx="9" fill="#d9ebe6"/>
+    <circle cx="453" cy="43" r="7" fill="#15715a"/>
+  </g>
+  <use href="#row" y="96"/>
+  <g transform="translate(0 192)">
+    <rect x="2" y="2" width="478" height="80" rx="10" fill="#fff" stroke="#eaeaea" stroke-width="2"/>
+    <rect x="24" y="25" width="30" height="34" rx="6" fill="#199b7b"/>
+    <rect x="31" y="33" width="16" height="6" rx="2" fill="#15715a"/>
+    <rect x="31" y="44" width="10" height="4" rx="2" fill="#15715a"/>
+    <rect x="84" y="27" width="170" height="10" rx="5" fill="#eaeaea"/>
+    <rect x="84" y="47" width="90" height="10" rx="5" fill="#eaeaea"/>
+    <text x="420" y="47" text-anchor="end" font-size="13" font-weight="700" fill="#e35151">Disconnected</text>
+    <rect x="428" y="33" width="34" height="18" rx="9" fill="#fbdede"/>
+    <circle cx="437" cy="42" r="7" fill="#e35151"/>
+  </g>
+</svg>

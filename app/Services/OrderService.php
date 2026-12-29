@@ -14,11 +14,15 @@ use Illuminate\Validation\ValidationException;
 
 class OrderService
 {
-    public function create(User $user, array $data): Order
+    /** $planPayment is only for admin-owned orders that collect subscription fees. */
+    public function create(User $user, array $data, bool $planPayment = false): Order
     {
-        return DB::transaction(function () use ($user, $data) {
+        return DB::transaction(function () use ($user, $data, $planPayment) {
             $user = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
-            if ($user->acc_ban === 'on' || ! $user->expiry || $user->expiry->lt(today())) throw ValidationException::withMessages(['subscription' => 'Your account needs an active subscription.']);
+            $planPayment = $planPayment && $user->isAdmin();
+            if ($user->acc_ban === 'on' || (! $planPayment && (! $user->expiry || $user->expiry->lt(today())))) throw ValidationException::withMessages(['subscription' => 'Your account needs an active subscription.']);
+            $metered = ! $planPayment && $user->qr_limit !== null;
+            if ($metered && $user->qr_used >= $user->qr_limit) throw ValidationException::withMessages(['subscription' => 'Your QR Code Request limit is exhausted. Buy a new plan to continue.']);
             if ($user->orders()->where('order_id', $data['order_id'])->exists()) throw ValidationException::withMessages(['order_id' => 'Order ID already exists for this merchant.']);
             $amount = Money::decimal(Money::paise((string) $data['amount']));
             $enabled = $user->gateways()->where('enabled', true)->orderBy('id')->get()
@@ -62,6 +66,7 @@ class OrderService
                 'utr' => '', 'plan_id' => '',
             ]);
             PaymentLink::create(['order_record_id' => $order->id, 'order_id' => $order->order_id, 'link_token' => Str::random(64), 'payee_vpa' => $order->payee_vpa, 'created_at' => now(), 'expiry_seconds' => $data['expiry_seconds'] ?? 7200]);
+            if ($metered) $user->increment('qr_used');
             return $order->load('link');
         });
     }
@@ -121,6 +126,7 @@ class OrderService
                 }
             }
             Audit::record('order.completed', 'Order #'.$order->id.' confirmed by '.$source, $order->user_id);
+            app(PlanService::class)->activateFor($order);
             $completedNow = true;
 
             return $order;

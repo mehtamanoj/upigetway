@@ -9,6 +9,7 @@ use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PaymentOverviewController;
 use App\Http\Controllers\PaymentReportController;
 use App\Http\Controllers\PaymentServiceController;
+use App\Http\Controllers\PlanController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SupportController;
 use App\Http\Controllers\WalletController;
@@ -24,23 +25,28 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthController::class, 'login']);
     Route::view('/register', 'auth.register')->name('register');
     Route::post('/register', [AuthController::class, 'register']);
+    Route::get('/register/captcha', [AuthController::class, 'captcha'])->middleware('throttle:60,1')->name('register.captcha');
+    Route::post('/register/check', [AuthController::class, 'checkRegister'])->middleware('throttle:20,1')->name('register.check');
     Route::view('/forgot-password', 'auth.forgot')->name('password.request');
     Route::post('/forgot-password', [AuthController::class, 'forgot'])->name('password.email');
     Route::get('/reset-password/{token}', fn (string $token) => view('auth.reset', ['token' => $token, 'email' => request('email')]))->name('password.reset');
     Route::post('/reset-password', [AuthController::class, 'reset'])->name('password.update');
 });
 
-Route::middleware(['auth', 'active'])->group(function () {
+Route::middleware(['auth', 'active', 'profile.complete'])->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
     Route::get('/developers', DeveloperController::class)->name('developers');
+    Route::get('/account', [ProfileController::class, 'account'])->name('account.edit');
+    Route::put('/account', [ProfileController::class, 'updateAccount'])->name('account.update');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::put('/profile/password', [ProfileController::class, 'password'])->name('profile.password');
     Route::post('/profile/token', [ProfileController::class, 'token'])->name('profile.token');
 
     Route::get('/services', [PaymentServiceController::class, 'index'])->name('services.index');
+    Route::get('/services/multi', [PaymentServiceController::class, 'multi'])->name('services.multi');
     Route::get('/services/phonepe/stores', [PaymentServiceController::class, 'stores'])->name('services.stores');
     Route::post('/services/phonepe/stores', [PaymentServiceController::class, 'selectStore'])->name('services.stores.select');
     Route::get('/services/{provider}/connect', [PaymentServiceController::class, 'create'])->name('services.create');
@@ -71,7 +77,19 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/wallet', [WalletController::class, 'index'])->name('wallet.index');
     Route::post('/wallet', [WalletController::class, 'request'])->name('wallet.request');
 
+    Route::get('/plans', [PlanController::class, 'index'])->name('plans.index');
+    Route::get('/subscription', [PlanController::class, 'subscription'])->name('plans.subscription');
+    Route::post('/plans/{plan}/buy', [PlanController::class, 'buy'])->middleware('throttle:10,1')->name('plans.buy');
+    Route::get('/plans/payments/{purchase}/status', [PlanController::class, 'status'])->middleware('throttle:30,1')->name('plans.status');
+    Route::post('/plans/payments/{purchase}/utr', [PlanController::class, 'utr'])->middleware('throttle:10,1')->name('plans.utr');
+
     Route::middleware('admin')->group(function () {
+        Route::get('/admin/plans', [PlanController::class, 'admin'])->name('admin.plans');
+        Route::post('/admin/plans', [PlanController::class, 'store'])->name('admin.plans.store');
+        Route::patch('/admin/plans/collector', [PlanController::class, 'collector'])->name('admin.plans.collector');
+        Route::patch('/admin/plans/payments/{purchase}', [PlanController::class, 'review'])->name('admin.plans.review');
+        Route::patch('/admin/plans/{plan}', [PlanController::class, 'update'])->name('admin.plans.update');
+        Route::delete('/admin/plans/{plan}', [PlanController::class, 'destroy'])->name('admin.plans.destroy');
         Route::get('/admin/agents', [AgentController::class, 'index'])->name('admin.agents');
         Route::patch('/admin/agents/{agent}', [AgentController::class, 'renew'])->name('admin.agents.renew');
         Route::get('/admin/payouts', [WalletController::class, 'admin'])->name('admin.payouts');

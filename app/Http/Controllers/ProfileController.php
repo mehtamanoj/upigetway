@@ -8,6 +8,47 @@ use Illuminate\Validation\Rules\Password;
 class ProfileController extends Controller
 {
     public function edit() { return view('profile'); }
+    public function account() { return view('account'); }
+    public function updateAccount(Request $request)
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'min:3', 'max:255'],
+            'company' => ['required', 'string', 'max:95'],
+            'location' => ['required', Rule::in(config('business.states'))],
+            'website_url' => ['required', 'url:http,https', 'max:500'],
+            'app_url' => ['nullable', 'url:http,https', 'max:500'],
+            'whatsapp_no' => ['required', 'digits:10'],
+            'business_category' => ['required', Rule::in(array_keys(config('business.categories')))],
+            'business_logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ], [
+            'company.required' => 'Please enter a business name',
+            'location.required' => 'Please select a state!',
+            'website_url.required' => 'Please enter a valid business url',
+            'website_url.url' => 'Please enter a valid business url',
+            'app_url.url' => 'Please enter a valid app url',
+            'whatsapp_no.required' => 'Please enter whatsapp no.',
+            'whatsapp_no.digits' => 'Your whatsapp no. must consist of 10 digits',
+            'business_category.required' => 'Please select your business type!',
+        ]);
+
+        $user = $request->user();
+        $wasPending = (bool) $user->profile_pending;
+        unset($data['business_logo']);
+
+        if ($request->hasFile('business_logo')) {
+            $file = $request->file('business_logo');
+            $name = Str::random(40).'.'.$file->extension();
+            $file->move(public_path('uploads/business-logos'), $name);
+            if ($user->business_logo) {
+                @unlink(public_path('uploads/business-logos/'.basename($user->business_logo)));
+            }
+            $data['business_logo'] = $name;
+        }
+
+        $user->update($data + ['profile_pending' => false]);
+
+        return ($wasPending ? redirect()->route('dashboard') : back())->with('success', 'Profile updated successfully.');
+    }
     public function update(Request $request)
     {
         $data = $request->validate([

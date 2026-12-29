@@ -23,6 +23,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'api.token' => \App\Http\Middleware\ApiToken::class,
             'admin' => \App\Http\Middleware\AdminOnly::class,
             'active' => \App\Http\Middleware\ActiveAccount::class,
+            'profile.complete' => \App\Http\Middleware\CompleteProfile::class,
         ]);
     })
     ->withSchedule(function (Schedule $schedule): void {
