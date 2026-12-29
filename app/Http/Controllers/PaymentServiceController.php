@@ -37,6 +37,19 @@ class PaymentServiceController extends Controller
     public function create(Request $request, string $provider)
     {
         abort_unless(array_key_exists($provider, config('payments.providers')), 404);
+        $reconnect = null;
+        if ($request->filled('reconnect')) {
+            $reconnect = $request->user()->gateways()
+                ->whereKey($request->integer('reconnect'))
+                ->where('provider', $provider)
+                ->firstOrFail();
+            $request->session()->put('service.reconnect', [
+                'id' => $reconnect->id,
+                'provider' => $provider,
+            ]);
+        } else {
+            $request->session()->forget('service.reconnect');
+        }
         $importToken = null;
         $helperUrl = null;
         $bookmarklet = null;
@@ -49,7 +62,7 @@ class PaymentServiceController extends Controller
             $bookmarklet = 'javascript:'.rawurlencode($this->paytmHelperJavascript($importToken));
         }
 
-        return view('services.connect', compact('provider', 'importToken', 'helperUrl', 'bookmarklet'));
+        return view('services.connect', compact('provider', 'importToken', 'helperUrl', 'bookmarklet', 'reconnect'));
     }
 
     /** Accept Cookie from bookmarklet / Chrome helper (token identifies the merchant; no CSRF). */
@@ -140,7 +153,7 @@ JS;
                     'upi_id' => $result['upi_id'],
                 ], $result['credentials']);
 
-                return redirect()->route('services.index')->with('success', 'BharatPe Auto connected.');
+                return redirect()->route('services.index')->with('success', $this->savedMessage($request, 'BharatPe Auto connected.', 'BharatPe session refreshed.'));
             }
 
             $login = $request->validate(['phone' => ['required', 'digits:10']]);
@@ -148,7 +161,7 @@ JS;
             $request->session()->put('service.bharatpe', array_merge($pending, [
                 'display_name' => '',
                 'upi_id' => '',
-                'expires_at' => now()->addMinutes(10)->timestamp,
+                'expires_at' => now()->addMinutes(20)->timestamp,
             ]));
 
             return redirect()->route('services.otp', 'bharatpe')->with('success', 'Enter the OTP sent to BharatPe mobile '.$login['phone'].'.');
@@ -168,21 +181,21 @@ JS;
                         'display_name' => '',
                         'phone' => $login['phone'],
                         'upi_id' => '',
-                        'expires_at' => now()->addMinutes(10)->timestamp,
+                        'expires_at' => now()->addMinutes(20)->timestamp,
                     ]));
 
                     return redirect()->route('services.otp', 'paytm')->with('success', $auth['message'] ?? 'Enter the OTP sent by Paytm.');
                 }
                 $cookie = (string) $auth['cookie'];
             }
-            $result = $paytmBusiness->connect(['cookie' => $cookie]);
+            $result = $this->connectPaytm($paytmBusiness, $cookie);
             $this->save($request, $provider, [
                 'display_name' => $result['display_name'],
                 'phone' => $result['phone'] ?: ($request->input('phone') ?: null),
                 'upi_id' => $result['upi_id'] ?? '',
             ], $result['credentials']);
 
-            return redirect()->route('services.index')->with('success', 'Paytm Auto Business connected.');
+            return redirect()->route('services.index')->with('success', $this->savedMessage($request, 'Paytm Auto Business connected.', 'Paytm session refreshed.'));
         }
         $data = $request->validate([
             'display_name' => ['required', 'string', 'max:80'],
@@ -225,20 +238,39 @@ JS;
 
     public function otp(Request $request, string $provider)
     {
-        $this->pending($request, $provider);
+        $pending = $this->pending($request, $provider);
+        if (! is_array($pending)) {
+            return $pending;
+        }
+
         return view('services.otp', compact('provider'));
     }
 
-    private function pending(Request $request, string $provider): array
+    private function pending(Request $request, string $provider): array|\Illuminate\Http\RedirectResponse
     {
         $pending = $request->session()->get('service.'.$provider);
-        abort_unless(is_array($pending) && ($pending['expires_at'] ?? 0) > time(), 419, 'Connection session expired. Start again.');
+        if (! is_array($pending) || ($pending['expires_at'] ?? 0) <= time()) {
+            $request->session()->forget('service.'.$provider);
+            $params = ['provider' => $provider];
+            $reconnect = $request->session()->get('service.reconnect');
+            if (is_array($reconnect) && ($reconnect['provider'] ?? '') === $provider && ! empty($reconnect['id'])) {
+                $params['reconnect'] = $reconnect['id'];
+            }
+
+            return redirect()->route('services.create', $params)->withErrors([
+                'phone' => 'Login session expired. Start the Paytm / BharatPe login again.',
+            ]);
+        }
+
         return $pending;
     }
 
     public function verify(Request $request, string $provider, HdfcService $hdfc, PhonePeService $phonepe, FreechargeService $freecharge, PaytmAuthService $paytmAuth, PaytmBusinessService $paytmBusiness, BharatPeService $bharatpe)
     {
         $pending = $this->pending($request, $provider);
+        if (! is_array($pending)) {
+            return $pending;
+        }
         $data = $request->validate(['otp' => ['required', 'regex:/^\d{4,8}$/D'], 'pin' => [Rule::requiredIf($provider === 'hdfc'), 'nullable', 'regex:/^\d{4,6}$/D']]);
         if ($provider === 'bharatpe') {
             $auth = $bharatpe->verifyOtp($pending, $data['otp']);
@@ -250,7 +282,7 @@ JS;
             ], $result['credentials']);
             $request->session()->forget('service.bharatpe');
 
-            return redirect()->route('services.index')->with('success', 'BharatPe Auto connected.');
+            return redirect()->route('services.index')->with('success', $this->savedMessage($request, 'BharatPe Auto connected.', 'BharatPe session refreshed.'));
         }
         if ($provider === 'hdfc') $credentials = $hdfc->verifyOtp($pending, $data['otp'], $data['pin']);
         elseif ($provider === 'phonepe') {
@@ -263,7 +295,7 @@ JS;
             $credentials = $result['credentials'];
         } elseif ($provider === 'paytm') {
             $cookie = $paytmAuth->verifyOtp($pending, $data['otp']);
-            $result = $paytmBusiness->connect(['cookie' => $cookie]);
+            $result = $this->connectPaytm($paytmBusiness, $cookie);
             $this->save($request, 'paytm', [
                 'display_name' => $result['display_name'],
                 'phone' => $result['phone'] ?: ($pending['phone'] ?? null),
@@ -271,7 +303,7 @@ JS;
             ], $result['credentials']);
             $request->session()->forget('service.paytm');
 
-            return redirect()->route('services.index')->with('success', 'Paytm Auto Business connected.');
+            return redirect()->route('services.index')->with('success', $this->savedMessage($request, 'Paytm Auto Business connected.', 'Paytm session refreshed.'));
         } else abort(404);
         $this->save($request, $provider, $pending, $credentials);
         $request->session()->forget('service.'.$provider);
@@ -281,12 +313,18 @@ JS;
     public function stores(Request $request)
     {
         $pending = $this->pending($request, 'phonepe');
+        if (! is_array($pending)) {
+            return $pending;
+        }
         return view('services.stores', ['groups' => $pending['groups'] ?? []]);
     }
 
     public function selectStore(Request $request, PhonePeService $phonepe)
     {
         $pending = $this->pending($request, 'phonepe');
+        if (! is_array($pending)) {
+            return $pending;
+        }
         $data = $request->validate(['store' => ['required', 'integer', 'min:0']]);
         $store = $pending['groups'][$data['store']] ?? null;
         abort_unless(is_array($store), 422);
@@ -307,7 +345,16 @@ JS;
         if ($name === '') throw ValidationException::withMessages(['display_name' => 'Enter the name shown on the payment page.']);
         $upi = $data['upi_id'] ?? '';
         $fingerprint = GatewayConnection::fingerprint($provider, $credentials, $data['phone'] ?? null, $upi);
-        $existing = $user->gateways()->where('fingerprint', $fingerprint)->first();
+        $reconnect = request()->session()->get('service.reconnect');
+        $existing = null;
+        if (is_array($reconnect) && ($reconnect['provider'] ?? '') === $provider && ! empty($reconnect['id'])) {
+            $existing = $user->gateways()->whereKey($reconnect['id'])->where('provider', $provider)->first();
+        }
+        $existing ??= $user->gateways()->where('fingerprint', $fingerprint)->first();
+        // Same merchant logging in again must refresh the stored cookie/token, even if the fingerprint changed.
+        if (! $existing && $upi !== '') {
+            $existing = $user->gateways()->where('provider', $provider)->where('upi_id', $upi)->first();
+        }
         $sameUpi = $upi !== ''
             ? $user->gateways()->where('provider', $provider)->where('upi_id', $upi)->when($existing, fn ($query) => $query->where('id', '!=', $existing->id))->exists()
             : false;
@@ -345,7 +392,32 @@ JS;
                 'enabled' => false,
             ]);
         }
-        Audit::record('service.connected', $provider, $user->id);
+        Audit::record($existing ? 'service.reconnected' : 'service.connected', $provider, $user->id);
+    }
+
+    private function savedMessage(Request $request, string $created, string $refreshed): string
+    {
+        $wasReconnect = $request->session()->has('service.reconnect');
+        $request->session()->forget('service.reconnect');
+
+        return $wasReconnect ? $refreshed : $created;
+    }
+
+    private function connectPaytm(PaytmBusinessService $paytmBusiness, string $cookie): array
+    {
+        $last = null;
+        for ($attempt = 1; $attempt <= 3; $attempt++) {
+            try {
+                return $paytmBusiness->connect(['cookie' => $cookie]);
+            } catch (ValidationException $e) {
+                $last = $e;
+                if ($attempt < 3) {
+                    usleep(700000);
+                }
+            }
+        }
+
+        throw $last ?? ValidationException::withMessages(['cookie' => 'Paytm login succeeded but the dashboard session was not ready. Try again.']);
     }
 
     private function userFromImportToken(string $token): User

@@ -109,6 +109,9 @@
                     <div class="links multi-actions">
                         <button class="btn secondary small" type="button" data-modal-open="{{ $nameForm }}">Edit Name</button>
                         <button class="btn secondary small" type="button" data-modal-open="{{ $limitForm }}">Edit Limits</button>
+                        @if (in_array($connection->provider, ['paytm', 'bharatpe'], true))
+                            <a class="btn secondary small" href="{{ route('services.create', ['provider' => $connection->provider, 'reconnect' => $connection->id]) }}">Login again</a>
+                        @endif
                         <form method="POST" action="{{ route('services.reset-usage', $connection) }}" onsubmit='return confirm(@json('Reset collect usage? The merchant will be disabled and you must set a new max collect before enabling.'));'>
                             @csrf
                             <button class="btn secondary small">Reset Usage</button>

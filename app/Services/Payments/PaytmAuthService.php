@@ -370,7 +370,12 @@ class PaytmAuthService
             if ($name === '') {
                 continue;
             }
-            $parts[$name] = $name.'='.(string) ($cookie['Value'] ?? '');
+            $value = (string) ($cookie['Value'] ?? '');
+            // Keep a filled SESSION / XSRF if a later empty cookie with the same name appears.
+            if ($value === '' && isset($parts[$name])) {
+                continue;
+            }
+            $parts[$name] = $name.'='.$value;
         }
 
         return implode('; ', array_values($parts));

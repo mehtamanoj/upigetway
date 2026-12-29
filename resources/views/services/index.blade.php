@@ -92,7 +92,7 @@
         </div>
     </div>
 
-    @if (in_array(session('success'), ['Paytm Auto Business connected automatically.', 'BharatPe Auto connected.', 'Paytm Auto Business connected.', 'Payment service connected.', 'PhonePe store connected.'], true))
+    @if (in_array(session('success'), ['Paytm Auto Business connected automatically.', 'BharatPe Auto connected.', 'Paytm Auto Business connected.', 'Payment service connected.', 'PhonePe store connected.', 'BharatPe session refreshed.', 'Paytm session refreshed.'], true))
         <div class="terms-modal" id="connected-modal">
             <div class="terms-dialog" role="dialog" aria-modal="true" aria-labelledby="connected-title">
                 <div class="terms-body connected-body">

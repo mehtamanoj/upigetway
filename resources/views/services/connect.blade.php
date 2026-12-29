@@ -23,17 +23,20 @@
                 <label for="upi_merchant">UPI Merchant<span class="req">*</span></label>
                 <select id="upi_merchant" disabled><option>{{ $merchantName }}</option></select>
             </div>
+            @if (! empty($reconnect) && in_array($provider, ['bharatpe', 'paytm'], true))
+                <p class="connect-help">Login again to refresh the expired {{ $provider === 'bharatpe' ? 'BharatPe' : 'Paytm' }} session for {{ $reconnect->display_name ?: $reconnect->upi_id }}.</p>
+            @endif
             @if ($provider === 'bharatpe')
                 <input type="hidden" name="mode" value="otp">
                 <div class="connect-field">
                     <label for="phone">Merchant Mobile no.<span class="req">*</span></label>
-                    <input id="phone" name="phone" inputmode="numeric" maxlength="10" autocomplete="off" value="{{ old('phone') }}" placeholder="Enter BharatPe Merchant Mobile no." required>
+                    <input id="phone" name="phone" inputmode="numeric" maxlength="10" autocomplete="off" value="{{ old('phone', $reconnect->phone ?? '') }}" placeholder="Enter BharatPe Merchant Mobile no." required>
                 </div>
             @elseif ($provider === 'paytm')
                 <input type="hidden" name="mode" value="password">
                 <div class="connect-field">
                     <label for="phone">Merchant Mobile no.<span class="req">*</span></label>
-                    <input id="phone" name="phone" inputmode="numeric" maxlength="10" autocomplete="off" value="{{ old('phone') }}" placeholder="Enter Paytm for Business Mobile no." required>
+                    <input id="phone" name="phone" inputmode="numeric" maxlength="10" autocomplete="off" value="{{ old('phone', $reconnect->phone ?? '') }}" placeholder="Enter Paytm for Business Mobile no." required>
                 </div>
                 <div class="connect-field">
                     <label for="password">User Password<span class="req">*</span></label>
