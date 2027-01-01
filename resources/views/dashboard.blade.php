@@ -36,11 +36,11 @@
                 <div class="api-banner-copy">
                     <h5>
                         @if ($daysLeft === null)
-                            Your plan is not set on your Paynorr account.
+                            Your plan is not set on your Upistore account.
                         @elseif ($daysLeft === 0)
-                            Your plan has expired on your Paynorr account.
+                            Your plan has expired on your Upistore account.
                         @else
-                            {{ $daysLeft }}-day plan is active on your Paynorr account.
+                            {{ $daysLeft }}-day plan is active on your Upistore account.
                         @endif
                     </h5>
                     <div>Start accepting UPI payments with 0% transaction fees today!</div>
@@ -56,7 +56,7 @@
                 <div class="api-banner-art"><img src="{{ asset('images/dash/updates.png') }}" alt=""></div>
                 <div class="api-banner-copy">
                     <h5>Stay Connected, Stay Updated</h5>
-                    <div>Contact our support team to get help with your Paynorr account and never miss an important update.</div>
+                    <div>Contact our support team to get help with your Upistore account and never miss an important update.</div>
                 </div>
                 <div class="api-banner-action">
                     <a class="promo-action" href="{{ route('support.index') }}">
@@ -90,11 +90,16 @@
     <div class="dash-grid">
         <section class="card chart-card">
             <div class="card-head">
-                <h2>Last 10 Days Statistics</h2>
+                <h2>Last 30 Days Statistics</h2>
             </div>
             <div class="chart-legend"><i class="dot"></i>Received Amount</div>
-            <div class="chart-wrap">
-                <canvas id="successAmountChart" aria-label="Success amount last 10 days"></canvas>
+            <div class="chart-wrap" id="successAmountWrap">
+                <div class="chart-y" id="successAmountY" hidden></div>
+                <div class="chart-scroll">
+                    <div class="chart-canvas">
+                        <canvas id="successAmountChart" aria-label="Success amount last 30 days"></canvas>
+                    </div>
+                </div>
             </div>
         </section>
         <div class="dash-side">
@@ -157,7 +162,7 @@
 
     <section class="card pay-report-card activity-card">
         <div class="card-head">
-            <h2>{{ $admin ? 'Latest Platform Orders' : 'Today Activity' }}</h2>
+            <h2>{{ $admin ? 'Latest Platform Orders' : 'Today Connect Merchant' }}</h2>
             <a class="btn btn-outline" href="{{ route('orders.index') }}">View All Transactions</a>
         </div>
         <div class="card-body">
@@ -194,6 +199,12 @@
                     </tbody>
                 </table>
             </div>
+            @unless ($admin)
+                <div class="activity-total">
+                    <span>Total Connect Merchant</span>
+                    <strong>{{ $connectedMerchantCount }}</strong>
+                </div>
+            @endunless
         </div>
     </section>
 @endsection
@@ -209,7 +220,8 @@
     Chart.defaults.font.family = '"DM Sans", sans-serif';
     if (canvas) {
         const peak = Math.max(0, ...values.map(Number));
-        new Chart(canvas, {
+        const isMobile = window.matchMedia('(max-width: 767px)').matches;
+        const chart = new Chart(canvas, {
             type: 'bar',
             data: {
                 labels,
@@ -218,7 +230,7 @@
                     data: values,
                     backgroundColor: '#15715a',
                     borderRadius: 4,
-                    maxBarThickness: 28,
+                    maxBarThickness: 14,
                 }],
             },
             options: {
@@ -226,11 +238,21 @@
                 maintainAspectRatio: false,
                 plugins: { legend: { display: false } },
                 scales: {
-                    x: { grid: { display: false }, border: { color: '#e0e0e0' }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 10, color: '#373d3f' } },
-                    y: { beginAtZero: true, max: peak <= 2 ? 2 : undefined, suggestedMax: Math.max(2, peak), border: { display: false }, ticks: { color: '#373d3f', stepSize: peak <= 2 ? 0.4 : undefined, callback: (value) => Number(value).toFixed(1) }, grid: { color: '#e0e0e0' } },
+                    x: { grid: { display: false }, border: { color: '#e0e0e0' }, ticks: { maxRotation: isMobile ? 50 : 0, minRotation: isMobile ? 50 : 0, autoSkip: !isMobile, maxTicksLimit: isMobile ? 30 : 10, color: '#373d3f', font: { size: isMobile ? 11 : 12 } } },
+                    y: { beginAtZero: true, max: peak <= 2 ? 2 : undefined, suggestedMax: Math.max(2, peak), border: { display: false }, ticks: { display: !isMobile, color: '#373d3f', stepSize: peak <= 2 ? 0.4 : undefined, callback: (value) => Number(value).toFixed(1) }, grid: { color: '#e0e0e0' } },
                 },
             },
         });
+        if (isMobile) {
+            const yBox = document.getElementById('successAmountY');
+            const scroller = document.querySelector('#successAmountWrap .chart-scroll');
+            if (yBox) {
+                const ticks = chart.scales.y.ticks.map((tick) => Number(tick.value).toFixed(1)).reverse();
+                yBox.hidden = false;
+                yBox.innerHTML = ticks.map((tick) => '<span>' + tick + '</span>').join('');
+            }
+            if (scroller) scroller.scrollLeft = scroller.scrollWidth;
+        }
     }
     const qr = document.getElementById('qrStatsChart');
     if (qr) {

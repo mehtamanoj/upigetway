@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $title ?? 'Paynorr' }}</title>
+    <title>{{ $title ?? 'Upistore' }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
@@ -13,8 +13,8 @@
     <header class="site-header">
         <div class="wrap bar">
             <a class="logo" href="{{ url('/') }}">
-                <img class="logo-icon" src="{{ asset('images/paynorr-mark.svg') }}" alt="">
-                <span>Paynorr</span>
+                <img class="logo-icon" src="{{ asset('images/upi-store-mark.svg') }}" alt="">
+                <span>Upistore</span>
             </a>
         </div>
     </header>
@@ -37,12 +37,12 @@
         </div>
     </main>
     <div class="wrap auth-note">
-        <p>*Paynorr provides Dynamic QR Generating service. Paynorr does not offer payment gateway service, nor does it provide UPI ID and UPI Merchant account. Please read our policy and T&amp;C before using our services</p>
+        <p>*Upistore provides Dynamic QR Generating service. Upistore does not offer payment gateway service, nor does it provide UPI ID and UPI Merchant account. Please read our policy and T&amp;C before using our services</p>
     </div>
     <footer class="auth-footer">
         <div class="wrap">
             <div class="rowline">
-                <span>© Paynorr {{ date('Y') }}, All Rights Reserved.</span>
+                <span>© Upistore {{ date('Y') }}, All Rights Reserved.</span>
                 <div class="auth-legal">
                     <a href="{{ url('/') }}">Privacy Policy</a>
                     <a href="{{ url('/') }}">T&amp;C</a>

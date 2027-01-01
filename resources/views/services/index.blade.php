@@ -1,4 +1,4 @@
-@extends('layouts.app', ['heading' => 'Connect Merchant', 'subheading' => 'Connect your Merchant App to the Paynorr and accept payments online.'])
+@extends('layouts.app', ['heading' => 'Connect Merchant', 'subheading' => 'Connect your Merchant App to the Upistore and accept payments online.'])
 @section('back')
     <a class="merchant-back" href="#" data-merchant-home hidden>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
@@ -137,7 +137,7 @@
                 @endforeach
                 <div class="terms-check">
                     <input type="checkbox" id="accept-terms" checked>
-                    <label for="accept-terms">I have read and accept to the terms and conditions of Paynorr service.</label>
+                    <label for="accept-terms">I have read and accept to the terms and conditions of Upistore service.</label>
                 </div>
             </div>
             <div class="terms-foot">
@@ -162,7 +162,7 @@
             merchantList.hidden = ! show;
             merchantBack.hidden = ! show;
             pageTitle.textContent = show ? 'Select Merchant' : homeCopy[0];
-            pageSub.textContent = show ? 'Select the Merchant App that you want to connect with the Paynorr' : homeCopy[1];
+            pageSub.textContent = show ? 'Select the Merchant App that you want to connect with the Upistore' : homeCopy[1];
             history.replaceState(null, '', show ? '#merchant-list' : location.pathname + location.search);
             window.scrollTo(0, 0);
         };

@@ -45,7 +45,7 @@ class PlanService
         $row = DB::table('site_settings')->orderBy('id')->value('id');
         $row
             ? DB::table('site_settings')->where('id', $row)->update(['plan_gateway_id' => $id])
-            : DB::table('site_settings')->insert(['brand_name' => 'Paynorr', 'plan_gateway_id' => $id]);
+            : DB::table('site_settings')->insert(['brand_name' => 'Upistore', 'plan_gateway_id' => $id]);
     }
 
     private function collectorFor(string $amount): GatewayConnection

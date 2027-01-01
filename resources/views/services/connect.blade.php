@@ -11,7 +11,7 @@
     $usesOtp = in_array($provider, ['bharatpe', 'hdfc', 'phonepe', 'freecharge']);
     $advancedOpen = $errors->hasAny(['token', 'cookie', 'merchantId']);
 @endphp
-@extends('layouts.app', ['heading' => $merchantName.' Login', 'subheading' => 'Enter the '.$merchantName.' account details and verify to connect '.$merchantName.' with the Paynorr.'])
+@extends('layouts.app', ['heading' => $merchantName.' Login', 'subheading' => 'Enter the '.$merchantName.' account details and verify to connect '.$merchantName.' with the Upistore.'])
 @section('back')
     @include('services.partials.back')
 @endsection
@@ -145,7 +145,7 @@
                 </button>
             </div>
             <div class="terms-body">
-                <h6 class="permit-title">Paynorr is requesting permission to do the following:</h6>
+                <h6 class="permit-title">Upistore is requesting permission to do the following:</h6>
                 <div class="terms-item permit-item">
                     <img src="{{ asset('images/merchant/term-1.svg') }}" alt="">
                     <div>
@@ -164,8 +164,8 @@
                     <label for="accept-provider">I have read and accept to the terms and conditions of {{ $merchantName }}.</label>
                 </div>
                 <div class="terms-check">
-                    <input type="checkbox" id="accept-paynorr" checked data-connect-check>
-                    <label for="accept-paynorr">I have read and accept to the <a href="{{ url('/') }}" target="_blank" rel="noopener">terms and conditions</a> of Paynorr</label>
+                    <input type="checkbox" id="accept-upi-store" checked data-connect-check>
+                    <label for="accept-upi-store">I have read and accept to the <a href="{{ url('/') }}" target="_blank" rel="noopener">terms and conditions</a> of Upistore</label>
                 </div>
             </div>
             <div class="terms-foot">

@@ -3,8 +3,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Paynorr — Dynamic QR payments</title>
-    <meta name="description" content="Accept UPI payments with dynamic QR codes and 0% transaction fee on Paynorr.">
+    <title>Upistore — Dynamic QR payments</title>
+    <meta name="description" content="Accept UPI payments with dynamic QR codes and 0% transaction fee on Upistore.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
@@ -14,8 +14,8 @@
     <header class="site-header" id="siteHeader">
         <div class="wrap bar">
             <a class="logo" href="{{ url('/') }}">
-                <img class="logo-icon" src="{{ asset('images/paynorr-mark.svg') }}" alt="">
-                <span>Paynorr</span>
+                <img class="logo-icon" src="{{ asset('images/upi-store-mark.svg') }}" alt="">
+                <span>Upistore</span>
             </a>
             <button class="nav-toggle" type="button" aria-label="Open menu"><span></span></button>
             <div class="nav-actions">
@@ -37,7 +37,7 @@
                 <div class="hero-line">Account at</div>
                 <div class="hero-line"><span class="fee">0% Transaction Fee</span></div>
                 <p>Revolutionize Your Payment Process with Dynamic QR Codes Service.</p>
-                <p class="note">*Paynorr provides Dynamic QR Generating service. Paynorr does not provide payment gateway service.</p>
+                <p class="note">*Upistore provides Dynamic QR Generating service. Upistore does not provide payment gateway service.</p>
                 <a class="link-cta" href="{{ auth()->check() ? route('dashboard') : route('login') }}"><u>Start Accepting Payments &gt;</u></a>
             </div>
             <div class="hero-visual">
@@ -54,7 +54,7 @@
     <section class="section-head">
         <div class="wrap">
             <p class="kicker">How it works</p>
-            <h2>How does Paynorr Dynamic QR work?</h2>
+            <h2>How does Upistore Dynamic QR work?</h2>
         </div>
     </section>
 
@@ -75,7 +75,7 @@
                 </div>
                 <div class="step-item">
                     <div class="step-num"><span>2</span></div>
-                    <h3>During checkout, Paynorr generates a dynamic QR code that is displayed on your website.</h3>
+                    <h3>During checkout, Upistore generates a dynamic QR code that is displayed on your website.</h3>
                 </div>
                 <div class="step-item">
                     <div class="step-num"><span>3</span></div>
@@ -83,7 +83,7 @@
                 </div>
                 <div class="step-item">
                     <div class="step-num"><span>4</span></div>
-                    <h3>After payment, Paynorr will verify the transaction and send a status response through webhook.</h3>
+                    <h3>After payment, Upistore will verify the transaction and send a status response through webhook.</h3>
                 </div>
             </div>
         </div>
@@ -91,8 +91,8 @@
 
     <section class="section-head" id="use-cases">
         <div class="wrap narrow">
-            <p class="kicker">Paynorr's Use Cases</p>
-            <h2>Unlock the potential of Paynorr's Dynamic QR in different scenarios</h2>
+            <p class="kicker">Upistore's Use Cases</p>
+            <h2>Unlock the potential of Upistore's Dynamic QR in different scenarios</h2>
         </div>
     </section>
 
@@ -126,7 +126,7 @@
                 <article class="use-card">
                     <div class="use-copy">
                         <h3>Accept payments on self serving Kiosks</h3>
-                        <p>Allow customers to make contactless payments at self-ordering kiosks in fast-food restaurants, vending machines in offices, airports, and parking lots with the help of Paynorr's dynamic QR feature.</p>
+                        <p>Allow customers to make contactless payments at self-ordering kiosks in fast-food restaurants, vending machines in offices, airports, and parking lots with the help of Upistore's dynamic QR feature.</p>
                         <a class="link-cta" href="{{ route('register') }}">Integrate Now &gt;</a>
                     </div>
                     <img class="use-art kiosk" src="{{ asset('images/ug/kiosk.png') }}" alt="">
@@ -137,8 +137,8 @@
 
     <section class="section-head" id="features">
         <div class="wrap">
-            <p class="kicker">Paynorr's Features</p>
-            <h2>Advantages of integrating Paynorr's</h2>
+            <p class="kicker">Upistore's Features</p>
+            <h2>Advantages of integrating Upistore's</h2>
             <h2>Dynamic QR code service</h2>
         </div>
     </section>
@@ -170,8 +170,8 @@
 
     <section class="section-head" id="why">
         <div class="wrap">
-            <p class="kicker">Paynorr's Testimonial</p>
-            <h2>What people are saying about Paynorr</h2>
+            <p class="kicker">Upistore's Testimonial</p>
+            <h2>What people are saying about Upistore</h2>
         </div>
     </section>
 
@@ -180,7 +180,7 @@
             <div class="quotes">
                 <article class="quote">
                     <h3>Secure, reliable, and easy-to-use</h3>
-                    <p>"We have been using Paynorr for a while now, and we are extremely satisfied with its services. The platform is easy to use, and the payment process is seamless. Moreover, the security features provided by Paynorr are top-notch, giving us complete peace of mind."</p>
+                    <p>"We have been using Upistore for a while now, and we are extremely satisfied with its services. The platform is easy to use, and the payment process is seamless. Moreover, the security features provided by Upistore are top-notch, giving us complete peace of mind."</p>
                     <div class="who-row">
                         <img src="{{ asset('images/ug/user1.png') }}" alt="Akshay Arora">
                         <div>
@@ -191,7 +191,7 @@
                 </article>
                 <article class="quote">
                     <h3>Revolutionizing Payment Acceptance</h3>
-                    <p>"Paynorr has been a game-changer for our business. With its dynamic QR feature, we can now accept payments from customers through multiple payment apps, making the payment process hassle-free. The customer support team is also very responsive and helpful."</p>
+                    <p>"Upistore has been a game-changer for our business. With its dynamic QR feature, we can now accept payments from customers through multiple payment apps, making the payment process hassle-free. The customer support team is also very responsive and helpful."</p>
                     <div class="who-row">
                         <img src="{{ asset('images/ug/user2.png') }}" alt="Rohan Kapoor">
                         <div>
@@ -201,8 +201,8 @@
                     </div>
                 </article>
                 <article class="quote">
-                    <h3>Streamlining Payments with Paynorr</h3>
-                    <p>"We switched to Paynorr for our payment processing needs and it has made a significant difference in our operations. The system is intuitive and easy to use, and we appreciate the flexibility to accept payments through various UPI apps."</p>
+                    <h3>Streamlining Payments with Upistore</h3>
+                    <p>"We switched to Upistore for our payment processing needs and it has made a significant difference in our operations. The system is intuitive and easy to use, and we appreciate the flexibility to accept payments through various UPI apps."</p>
                     <div class="who-row">
                         <img src="{{ asset('images/ug/user3.png') }}" alt="Aishwarya Sharma">
                         <div>
@@ -219,7 +219,7 @@
         <div class="wrap inner">
             <div>
                 <div class="cta-line">Start accepting error-free payments from your customers with</div>
-                <div class="cta-line">Paynorr's Dynamic QR.</div>
+                <div class="cta-line">Upistore's Dynamic QR.</div>
             </div>
             <a class="btn btn-white" href="{{ route('register') }}">Try it now!</a>
         </div>
@@ -229,8 +229,8 @@
         <div class="wrap footer-grid">
             <div>
                 <a class="logo" href="{{ url('/') }}">
-                    <img class="logo-icon footer-icon" src="{{ asset('images/paynorr-mark.svg') }}" alt="">
-                    <span>Paynorr</span>
+                    <img class="logo-icon footer-icon" src="{{ asset('images/upi-store-mark.svg') }}" alt="">
+                    <span>Upistore</span>
                 </a>
                 <p>Accept payments from your customers through our easy-to-use Dynamic QR code service, with 0% transaction fees.</p>
             </div>
@@ -244,7 +244,7 @@
             </div>
         </div>
         <div class="wrap legal">
-            *Paynorr provides Dynamic QR Generating service. Paynorr does not offer payment gateway service, nor does it provide UPI ID and UPI Merchant account. Please read our policy and T&amp;C before using our services.
+            *Upistore provides Dynamic QR Generating service. Upistore does not offer payment gateway service, nor does it provide UPI ID and UPI Merchant account. Please read our policy and T&amp;C before using our services.
         </div>
     </footer>
     <script src="{{ asset('js/site.js') }}?v=7"></script>

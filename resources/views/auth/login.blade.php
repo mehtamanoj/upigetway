@@ -21,6 +21,6 @@
         </label>
         <button class="btn btn-primary btn-block" type="submit">Login</button>
     </form>
-    <p class="muted">New to Paynorr?</p>
+    <p class="muted">New to Upistore?</p>
     <a class="btn btn-soft btn-block" href="{{ route('register') }}">Create new account</a>
 @endsection

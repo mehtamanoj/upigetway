@@ -1,7 +1,7 @@
 (function (global) {
     'use strict';
 
-    function Paynorr(options) {
+    function UpiStore(options) {
         options = options || {};
         this.paymentUrl = options.paymentUrl;
         this.statusUrl = options.statusUrl;
@@ -11,17 +11,17 @@
         this.timer = null;
     }
 
-    Paynorr.prototype.emit = function (name, data) {
+    UpiStore.prototype.emit = function (name, data) {
         if (typeof this.callbacks[name] === 'function') this.callbacks[name](data);
     };
 
-    Paynorr.prototype.pay = function () {
+    UpiStore.prototype.pay = function () {
         var self = this;
         var width = 460;
         var height = 720;
         var left = Math.max(0, (global.screen.width - width) / 2);
         var top = Math.max(0, (global.screen.height - height) / 2);
-        this.popup = global.open(this.paymentUrl, 'paynorr_payment', 'width=' + width + ',height=' + height + ',left=' + left + ',top=' + top);
+        this.popup = global.open(this.paymentUrl, 'upi_store_payment', 'width=' + width + ',height=' + height + ',left=' + left + ',top=' + top);
         if (!this.popup) {
             global.location.href = this.paymentUrl;
             return;
@@ -31,7 +31,7 @@
         this.timer = setInterval(function () { self.check(); }, this.interval);
     };
 
-    Paynorr.prototype.check = function () {
+    UpiStore.prototype.check = function () {
         var self = this;
         if (this.busy || !this.popup) return;
         var closed = this.popup.closed;
@@ -72,11 +72,12 @@
             });
     };
 
-    Paynorr.prototype.close = function () {
+    UpiStore.prototype.close = function () {
         clearInterval(this.timer);
         if (this.popup && !this.popup.closed) this.popup.close();
         this.popup = null;
     };
 
-    global.Paynorr = Paynorr;
+    global.UpiStore = UpiStore;
+    global.Paynorr = UpiStore;
 })(window);

@@ -3,11 +3,11 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $title ?? ($heading ?? 'Paynorr') }}</title>
+    <title>{{ $title ?? ($heading ?? 'Upistore') }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/panel.css') }}?v=49">
+    <link rel="stylesheet" href="{{ asset('css/panel.css') }}?v=53">
 </head>
 <body class="panel-body{{ request()->routeIs('dashboard') ? ' dash-page' : '' }}{{ request()->routeIs('developers') ? ' cred-page' : '' }}{{ request()->routeIs('support.*') ? ' support-page' : '' }}{{ request()->routeIs('services.*') ? ' merchant-page' : '' }}{{ request()->routeIs('payments.report') ? ' pay-report-page' : '' }}{{ request()->routeIs('account.edit') ? ' account-page' : '' }}">
 @php
@@ -118,8 +118,8 @@
     <aside class="side" id="panelSide">
         <div class="menu-header">
             <a class="nav-brand" href="{{ route('dashboard') }}">
-                <img class="logo-icon" src="{{ asset('images/paynorr-mark.svg') }}" alt="">
-                Paynorr
+                <img class="logo-icon" src="{{ asset('images/upi-store-mark.svg') }}" alt="">
+                Upistore
             </a>
         </div>
         <nav class="side-nav">
@@ -185,7 +185,7 @@
             @yield('content')
         </main>
         <footer class="panel-footer">
-            <span>© Paynorr {{ date('Y') }}, All Rights Reserved.</span>
+            <span>© Upistore {{ date('Y') }}, All Rights Reserved.</span>
             <span class="panel-legal"><a href="{{ url('/') }}">Privacy Policy</a><a href="{{ url('/') }}">T&amp;C</a></span>
         </footer>
     </div>
@@ -194,8 +194,8 @@
     <div class="chat-widget" data-chat>
         <section class="chat-box" id="chat-box" aria-label="Support chat" hidden>
             <div class="chat-head">
-                <img src="{{ asset('images/paynorr-mark.svg') }}" alt="">
-                <div><strong>Paynorr Support</strong><small>We reply in the same conversation</small></div>
+                <img src="{{ asset('images/upi-store-mark.svg') }}" alt="">
+                <div><strong>Upistore Support</strong><small>We reply in the same conversation</small></div>
                 <button type="button" data-chat-close aria-label="Close chat">×</button>
             </div>
             <div class="chat-body">

@@ -122,7 +122,7 @@
     ];
 @endphp
 <div class="guide-head">
-    <h4>How to connect {{ $merchantName }} with Paynorr ?</h4>
+    <h4>How to connect {{ $merchantName }} with Upistore ?</h4>
     <p>Follow the below steps to connect your {{ $merchantName }} account.</p>
 </div>
 <section class="card guide-card">

@@ -356,6 +356,9 @@ h2 { font-size: 16px; line-height: 19.2px; margin: 0 0 12px; color: var(--ink); 
 
 .chart-card { padding-bottom: 68px; }
 .chart-wrap { position: relative; width: 100%; height: 350px; }
+.chart-y { display: none; }
+.chart-scroll { position: relative; width: 100%; height: 100%; }
+.chart-canvas { position: relative; width: 100%; height: 100%; }
 label { display: block; font-size: 16px; line-height: 24px; margin: 12px 0 8px; color: var(--ink); font-weight: 400; }
 input, select, textarea {
     width: 100%;
@@ -597,6 +600,24 @@ body.dash-page .dash-grid { grid-template-columns: minmax(0, 1fr) calc((100% + 2
 .dot { display: inline-block; flex: none; width: 8px; height: 8px; border-radius: 50%; background: #007d88; margin-right: 4px; }
 .dot.light { background: #6bb4ba; }
 .pay-report-card.activity-card { margin: 24px 0 0; }
+.activity-card .activity-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 4px 0 0;
+    padding: 16px 4px 0;
+    border-top: 1px solid #ececec;
+    color: #373d3f;
+    font-size: 15px;
+    line-height: 22px;
+}
+.activity-card .activity-total strong {
+    font-size: 20px;
+    line-height: 24px;
+    font-weight: 600;
+    color: var(--ink);
+}
 body.merchant-page .main { padding: 48px 12px 32px; line-height: 24px; }
 body.merchant-page .page-head { margin-bottom: 36px; }
 body.merchant-page .page-head > div:first-child { margin-right: 56px; }
@@ -1271,6 +1292,11 @@ body.account-page h1 { line-height: 33.6px; }
     .txn-search .search-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 767px) {
+    .chart-card { padding-bottom: 48px; }
+    .chart-wrap { display: flex; align-items: stretch; height: 340px; }
+    .chart-y { display: flex; flex-direction: column; justify-content: space-between; flex: 0 0 34px; padding: 6px 4px 54px 0; color: #373d3f; font-size: 11px; line-height: 1; }
+    .chart-scroll { flex: 1; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .chart-canvas { width: 960px; min-width: 960px; }
     h1 { font-size: 26px; line-height: 31.2px; }
     .txn-metrics, .txn-metrics.is-three, .txn-metrics.is-four, .txn-search .search-grid,
     .form-grid, .form-grid.is-three, .settings-panel { grid-template-columns: minmax(0, 1fr); }

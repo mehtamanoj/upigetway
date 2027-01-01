@@ -1,20 +1,20 @@
 @php
-    $sdkUrl = asset('js/paynorr-sdk.js');
+    $sdkUrl = asset('js/upi-store-sdk.js');
     $phpSample = <<<'PHP'
 <?php
-// Paynorr redirect method sample. Keep your API key on the server.
-const PAYNORR_TOKEN = 'YOUR_API_KEY';
+// Upistore redirect method sample. Keep your API key on the server.
+const UPI_STORE_TOKEN = 'YOUR_API_KEY';
 const CREATE_URL = '__CREATE__';
 const STATUS_URL = '__STATUS__';
 
-function paynorr(string $url, array $data): array
+function upiStore(string $url, array $data): array
 {
     $ch = curl_init($url);
     curl_setopt_array($ch, [
         CURLOPT_POST => true,
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Accept: application/json'],
-        CURLOPT_POSTFIELDS => json_encode($data + ['user_token' => PAYNORR_TOKEN]),
+        CURLOPT_POSTFIELDS => json_encode($data + ['user_token' => UPI_STORE_TOKEN]),
     ]);
     $response = json_decode((string) curl_exec($ch), true) ?: [];
     curl_close($ch);
@@ -23,14 +23,14 @@ function paynorr(string $url, array $data): array
 
 if (isset($_GET['order_id'])) {
     // Always confirm the status from the API before marking an order as paid.
-    $status = paynorr(STATUS_URL, ['order_id' => (string) $_GET['order_id']]);
+    $status = upiStore(STATUS_URL, ['order_id' => (string) $_GET['order_id']]);
     echo htmlspecialchars($status['result']['status'] ?? 'UNKNOWN');
     exit;
 }
 
 $orderId = 'ORD' . time();
 $self = (empty($_SERVER['HTTPS']) ? 'http://' : 'https://') . $_SERVER['HTTP_HOST'] . strtok($_SERVER['REQUEST_URI'], '?');
-$order = paynorr(CREATE_URL, [
+$order = upiStore(CREATE_URL, [
     'order_id' => $orderId,
     'amount' => '100',
     'customer_mobile' => '9876543210',
@@ -48,19 +48,19 @@ PHP;
 
     $popupSample = <<<'PHP'
 <?php
-// Paynorr popup window sample. Keep your API key on the server.
-const PAYNORR_TOKEN = 'YOUR_API_KEY';
+// Upistore popup window sample. Keep your API key on the server.
+const UPI_STORE_TOKEN = 'YOUR_API_KEY';
 const CREATE_URL = '__CREATE__';
 const STATUS_URL = '__STATUS__';
 
-function paynorr(string $url, array $data): array
+function upiStore(string $url, array $data): array
 {
     $ch = curl_init($url);
     curl_setopt_array($ch, [
         CURLOPT_POST => true,
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Accept: application/json'],
-        CURLOPT_POSTFIELDS => json_encode($data + ['user_token' => PAYNORR_TOKEN]),
+        CURLOPT_POSTFIELDS => json_encode($data + ['user_token' => UPI_STORE_TOKEN]),
     ]);
     $response = json_decode((string) curl_exec($ch), true) ?: [];
     curl_close($ch);
@@ -69,12 +69,12 @@ function paynorr(string $url, array $data): array
 
 if (isset($_GET['status_for'])) {
     header('Content-Type: application/json');
-    echo json_encode(paynorr(STATUS_URL, ['order_id' => (string) $_GET['status_for']]));
+    echo json_encode(upiStore(STATUS_URL, ['order_id' => (string) $_GET['status_for']]));
     exit;
 }
 
 $orderId = 'ORD' . time();
-$order = paynorr(CREATE_URL, [
+$order = upiStore(CREATE_URL, [
     'order_id' => $orderId,
     'amount' => '100',
     'customer_mobile' => '9876543210',
@@ -88,7 +88,7 @@ if (empty($order['status'])) {
 <button id="pay">Pay Now</button>
 <script src="__SDK__"></script>
 <script>
-    const paymentSDK = new Paynorr({
+    const paymentSDK = new UpiStore({
         paymentUrl: <?= json_encode($order['data']['payment_url']) ?>,
         statusUrl: '?status_for=' + encodeURIComponent(<?= json_encode($orderId) ?>),
         callbacks: {
@@ -124,7 +124,7 @@ PHP;
 </queries>
 
 <application ...>
-    <activity android:name=".PaynorrActivity" android:exported="false"/>
+    <activity android:name=".UpiStoreActivity" android:exported="false"/>
 </application>
 XML;
 
@@ -148,7 +148,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import androidx.appcompat.app.AppCompatActivity;
 
-public class PaynorrActivity extends AppCompatActivity {
+public class UpiStoreActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -234,14 +234,14 @@ JAVA;
 
     <div class="api-docs-detail" data-docs="redirect-docs">
         <div class="api-download-grid">
-            <a class="card api-download" href="{{ $androidHref }}" download="PaynorrActivity.java">
+            <a class="card api-download" href="{{ $androidHref }}" download="UpiStoreActivity.java">
                 <img src="{{ asset('images/api/android.png') }}" alt="Android App Code">
                 <span class="api-download-body">
                     <span class="api-download-title">Android App Code</span>
                     <span class="api-download-link">@include('developers.download-icon')<span>Download Code</span></span>
                 </span>
             </a>
-            <a class="card api-download" href="{{ $phpHref }}" download="paynorr-sample.php">
+            <a class="card api-download" href="{{ $phpHref }}" download="upi-store-sample.php">
                 <img src="{{ asset('images/api/php.png') }}" alt="PHP Sample Code">
                 <span class="api-download-body">
                     <span class="api-download-title">PHP Sample Code</span>
@@ -340,7 +340,7 @@ JAVA;
                     <span class="api-download-body">
                         <span class="api-download-title">Android App Sample Code</span>
                         <span class="api-download-links">
-                            <a class="api-download-link" href="{{ $androidHref }}" download="PaynorrActivity.java">@include('developers.download-icon')<span>Download Code</span></a>
+                            <a class="api-download-link" href="{{ $androidHref }}" download="UpiStoreActivity.java">@include('developers.download-icon')<span>Download Code</span></a>
                             <span class="api-download-sep">|</span>
                             <button class="api-download-link" type="button" data-docs-jump="android-integration">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M18 13l-6 6M6 13l6 6"/></svg>
@@ -358,7 +358,7 @@ JAVA;
                     </span>
                 </div>
             </div>
-            <a class="card api-download" href="{{ $popupHref }}" download="paynorr-popup-sample.php">
+            <a class="card api-download" href="{{ $popupHref }}" download="upi-store-popup-sample.php">
                 <img src="{{ asset('images/api/php.png') }}" alt="PHP Sample Code">
                 <span class="api-download-body">
                     <span class="api-download-title">PHP Sample Code</span>
@@ -385,14 +385,14 @@ JAVA;
 
         <div class="api-step">
             <h5>Initialize Frontend SDK</h5>
-            <p>After successfully creating the payment order, you can initialize the Paynorr SDK in your JavaScript code. This SDK will handle the payment process and callbacks.</p>
+            <p>After successfully creating the payment order, you can initialize the Upistore SDK in your JavaScript code. This SDK will handle the payment process and callbacks.</p>
         </div>
         <section class="card api-doc-card">
             <textarea rows="15" readonly aria-label="SDK initialization">// Assume you have received the payment_url from the create order api response.
 const paymentUrl = "PAYMENT_URL_FROM_CREATE_ORDER_API_RESPONSE";
 
-// Create an instance of the Paynorr SDK.
-const paymentSDK = new Paynorr({
+// Create an instance of the Upistore SDK.
+const paymentSDK = new UpiStore({
     paymentUrl: paymentUrl,
     // Your own backend endpoint that calls the Check Order Status API and returns its JSON.
     statusUrl: "/your-backend/order-status?order_id=1234567890",
@@ -412,7 +412,7 @@ const paymentSDK = new Paynorr({
 
         <div class="api-step">
             <h5>Trigger the Payment Process</h5>
-            <p>After initializing the Paynorr SDK, you can trigger the payment process by calling the `pay()` method from a click handler. This will open the payment page in a popup window, allowing the user to complete the payment.</p>
+            <p>After initializing the Upistore SDK, you can trigger the payment process by calling the `pay()` method from a click handler. This will open the payment page in a popup window, allowing the user to complete the payment.</p>
         </div>
         <section class="card api-doc-card">
             <textarea rows="1" readonly aria-label="Trigger payment">paymentSDK.pay();</textarea>
@@ -435,7 +435,7 @@ const paymentSDK = new Paynorr({
 
         <div class="api-step">
             <h5>Step 2: Download and Add Payment Activity</h5>
-            <p><a href="{{ $androidHref }}" download="PaynorrActivity.java">Click here</a> to download the file, then place it inside your app's source directory and update the package name.</p>
+            <p><a href="{{ $androidHref }}" download="UpiStoreActivity.java">Click here</a> to download the file, then place it inside your app's source directory and update the package name.</p>
         </div>
 
         <div class="api-step">
@@ -459,21 +459,21 @@ const paymentSDK = new Paynorr({
 
     <div class="api-docs-detail" data-docs="plugins-docs">
         <div class="api-download-grid">
-            <a class="card api-download" href="{{ $phpHref }}" download="paynorr-sample.php">
+            <a class="card api-download" href="{{ $phpHref }}" download="upi-store-sample.php">
                 <img src="{{ asset('images/api/php.png') }}" alt="PHP Redirect Sample">
                 <span class="api-download-body">
                     <span class="api-download-title">PHP Redirect Sample</span>
                     <span class="api-download-link">@include('developers.download-icon')<span>Download Code</span></span>
                 </span>
             </a>
-            <a class="card api-download" href="{{ $popupHref }}" download="paynorr-popup-sample.php">
+            <a class="card api-download" href="{{ $popupHref }}" download="upi-store-popup-sample.php">
                 <img src="{{ asset('images/api/php.png') }}" alt="PHP Popup Sample">
                 <span class="api-download-body">
                     <span class="api-download-title">PHP Popup Sample</span>
                     <span class="api-download-link">@include('developers.download-icon')<span>Download Code</span></span>
                 </span>
             </a>
-            <a class="card api-download" href="{{ $androidHref }}" download="PaynorrActivity.java">
+            <a class="card api-download" href="{{ $androidHref }}" download="UpiStoreActivity.java">
                 <img src="{{ asset('images/api/android.png') }}" alt="Android App Code">
                 <span class="api-download-body">
                     <span class="api-download-title">Android App Code</span>
@@ -484,7 +484,7 @@ const paymentSDK = new Paynorr({
         <h4 class="api-section-title">E-commerce Plugin Setup</h4>
         <div class="api-step">
             <h5>Connect Your Store</h5>
-            <p>Download a sample, replace YOUR_API_KEY with your Paynorr API key and run it on your server. Then set up a webhook to receive order updates automatically.</p>
+            <p>Download a sample, replace YOUR_API_KEY with your Upistore API key and run it on your server. Then set up a webhook to receive order updates automatically.</p>
             <a class="btn api-webhook-btn" href="{{ route('developers') }}">Get API Key</a>
         </div>
     </div>
