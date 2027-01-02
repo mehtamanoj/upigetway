@@ -8,13 +8,16 @@
 @section('content')
     @php
         $user = auth()->user();
+        $hideCancel = (bool) old('hide_cancel_button', $user->hide_cancel_button);
+        $upiApps = \App\Models\User::upiApps();
         $themes = ['theme_default' => 'Default', 'theme_1' => 'Teal', 'theme_2' => 'Blue', 'theme_3' => 'Dark'];
         $theme = old('payment_theme', $user->payment_theme);
         $theme = array_key_exists((string) $theme, $themes) ? $theme : 'theme_default';
         $security = $errors->hasAny(['current_password', 'password']);
     @endphp
+    @if ($isAdminProfile)
     <div class="settings-tabs" data-settings-tabs>
-        <button type="button" @class(['active' => ! $security]) data-tab="profile">{{ $isAdminProfile ? 'Profile' : 'Payment' }}</button>
+        <button type="button" @class(['active' => ! $security]) data-tab="profile">Profile</button>
         <button type="button" @class(['active' => $security]) data-tab="security">Login &amp; Security</button>
     </div>
 
@@ -145,4 +148,78 @@
             document.getElementById('checkoutPreview').className = 'checkout-preview ' + event.target.value;
         });
     </script>
+    @else
+    <section class="card card-border pay-settings-card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-8 flex-column">
+                    <h3 class="mb-1 content-heading">Cancel Button Setting</h3>
+                    <p class="text-muted mb-2">If you want to hide the cancel button on the QR page, you can toggle the switch below.</p>
+                    <div class="row">
+                        <div class="col-lg-12"><hr></div>
+                        <div class="col-lg-12">
+                            <p class="text-muted mt-2"></p>
+                            <div class="pay-switch-list">
+                                <form class="cancel-switch-form" method="POST" action="{{ route('profile.cancel') }}">
+                                    @csrf @method('PUT')
+                                    <input type="hidden" name="hide_cancel_button" value="0">
+                                    <div class="form-check form-switch d-flex flex-row ps-0">
+                                        <label class="form-check-label" for="setting_hide_cancel_btn" style="font-size: 1rem;">Button Show</label>
+                                        <input class="mx-2 form-check-input" id="setting_hide_cancel_btn" type="checkbox" name="hide_cancel_button" value="1" @checked($hideCancel)>
+                                        <label class="form-check-label" for="setting_hide_cancel_btn">Button Hide</label>
+                                    </div>
+                                </form>
+                                <form method="POST" action="{{ route('profile.upi-apps') }}" id="upiAppForm">
+                                    @csrf @method('PUT')
+                                    @foreach ($upiApps as $appKey => $appName)
+                                        @php
+                                            $oldHide = old('hide_apps.'.$appKey);
+                                            $appHidden = $oldHide === null ? ! $user->upiAppVisible($appKey) : (string) $oldHide === '1';
+                                        @endphp
+                                        <div class="upi-app-block">
+                                            <p class="upi-app-name">{{ $appName }}</p>
+                                            <div class="form-check form-switch d-flex flex-row ps-0">
+                                                <label class="form-check-label" for="upi_{{ $appKey }}" style="font-size: 1rem;">Button Show</label>
+                                                <input type="hidden" name="hide_apps[{{ $appKey }}]" value="0">
+                                                <input class="mx-2 form-check-input" id="upi_{{ $appKey }}" type="checkbox" name="hide_apps[{{ $appKey }}]" value="1" @checked($appHidden)>
+                                                <label class="form-check-label" for="upi_{{ $appKey }}">Button Hide</label>
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                </form>
+                            </div>
+                            <p></p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="d-flex justify-content-center align-items-center flex-column">
+                        <div class="qr-preview border rounded-4 mt-5 mt-md-0 mx-md-0 mx-5 w-100">
+                            <img class="w-100" src="{{ asset('images/qr_cancel_btn.png') }}" alt="Woocommerce Logo">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <link rel="stylesheet" href="{{ asset('css/sweetalert2.min.css') }}">
+    <script src="{{ asset('js/sweetalert2.min.js') }}"></script>
+    <script>
+        const cancelToggle = document.getElementById('setting_hide_cancel_btn');
+        cancelToggle?.addEventListener('change', () => {
+            cancelToggle.form.submit();
+        });
+        document.getElementById('upiAppForm')?.querySelectorAll('input[type="checkbox"]').forEach((input) => {
+            input.addEventListener('change', () => input.form.submit());
+        });
+        @if (session('payment_setting_alert'))
+            Swal.fire({
+                icon: 'success',
+                text: 'Payment Setting update successfully',
+                confirmButtonText: 'Ok, Got It!',
+                confirmButtonColor: '#105e4a'
+            });
+        @endif
+    </script>
+    @endif
 @endsection

@@ -65,4 +65,40 @@ class Order extends Model
             'additionalInfo' => $additionalInfo,
         ];
     }
+
+    /** Form fields posted to the merchant webhook, including the names shown on API Keys. */
+    public function webhookPayload(): array
+    {
+        $share = $this->gatewayShare();
+        $created = $this->create_date;
+        $customerName = $share['customerName'] !== '' ? $share['customerName'] : (string) ($this->customer_name ?? '');
+        $remark = trim((string) ($this->remark2 ?? ''));
+        if ($remark === '') {
+            $remark = (string) ($this->description ?? '');
+        }
+
+        return array_merge([
+            'amount' => $this->amount,
+            'client_txn_id' => $this->order_id,
+            'createdAt' => $created ? $created->copy()->utc()->format('Y-m-d\TH:i:s.v\Z') : '',
+            'customer_email' => (string) ($this->customer_email ?? ''),
+            'customer_mobile' => $this->customer_mobile,
+            'customer_name' => $customerName,
+            'customer_vpa' => $share['virtualPaymentAddr'],
+            'id' => $this->id,
+            'order_id' => $this->order_id,
+            'p_info' => $this->remark1,
+            'redirect_url' => $this->redirect_url,
+            'remark' => $remark,
+            'remark1' => $this->remark1,
+            'remark2' => $this->remark2,
+            'status' => $this->status,
+            'txnAt' => $created ? $created->format('Y-m-d') : '',
+            'udf1' => (string) ($this->udf1 ?? ''),
+            'udf2' => (string) ($this->udf2 ?? ''),
+            'udf3' => (string) ($this->udf3 ?? ''),
+            'upi_txn_id' => $this->utr,
+            'utr' => $this->utr,
+        ], $share);
+    }
 }

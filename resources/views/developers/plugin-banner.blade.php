@@ -5,7 +5,7 @@
     </div>
     <div class="api-banner-copy">
         <h5>E-commerce Plugin</h5>
-        <div>Integrate Upistore service with your portal effortlessly using our provided sample code and SDK.</div>
+        <div>Integrate Upistore service with your portal effortlessly using our provided plugins and SDKs.</div>
     </div>
     <div class="api-banner-action">
         <a class="api-plugin-link" href="#plugins-docs">

@@ -7,9 +7,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/panel.css') }}?v=53">
+    <link rel="stylesheet" href="{{ asset('css/panel.css') }}?v=93">
 </head>
-<body class="panel-body{{ request()->routeIs('dashboard') ? ' dash-page' : '' }}{{ request()->routeIs('developers') ? ' cred-page' : '' }}{{ request()->routeIs('support.*') ? ' support-page' : '' }}{{ request()->routeIs('services.*') ? ' merchant-page' : '' }}{{ request()->routeIs('payments.report') ? ' pay-report-page' : '' }}{{ request()->routeIs('account.edit') ? ' account-page' : '' }}">
+<body class="panel-body{{ request()->routeIs('dashboard') ? ' dash-page' : '' }}{{ request()->routeIs('developers') ? ' cred-page' : '' }}{{ request()->routeIs('support.*') ? ' support-page' : '' }}{{ request()->routeIs('services.*') ? ' merchant-page' : '' }}{{ request()->routeIs('payments.report') ? ' pay-report-page' : '' }}{{ request()->routeIs('account.edit') ? ' account-page' : '' }}{{ request()->routeIs('profile.edit') && ! auth()->user()->isAdmin() ? ' settings-page' : '' }}">
 @php
     $isAdmin = auth()->user()->isAdmin();
     $groups = $isAdmin
@@ -110,8 +110,7 @@
         'users' => '<svg '.$tabler.'><path stroke="none" d="M0 0h24v24H0z" fill="none"/><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0 -3 -3.85"/></svg>',
     ];
     $initial = strtoupper(substr(auth()->user()->name ?: 'M', 0, 1));
-    $expiry = auth()->user()->expiry;
-    $planLabel = $isAdmin ? 'Admin' : (($expiry && $expiry->gte(today())) ? (auth()->user()->plan_name ? auth()->user()->plan_name.' Plan' : 'Active Plan') : 'Merchant');
+    $planLabel = auth()->user()->headerPlanLabel();
 @endphp
 <div class="shell" id="panelShell">
     <div class="side-backdrop" data-close-side></div>
@@ -191,34 +190,10 @@
     </div>
 </div>
 @if ($isAdmin || ! auth()->user()->profile_pending)
-    <div class="chat-widget" data-chat>
-        <section class="chat-box" id="chat-box" aria-label="Support chat" hidden>
-            <div class="chat-head">
-                <img src="{{ asset('images/upi-store-mark.svg') }}" alt="">
-                <div><strong>Upistore Support</strong><small>We reply in the same conversation</small></div>
-                <button type="button" data-chat-close aria-label="Close chat">×</button>
-            </div>
-            <div class="chat-body">
-                @if ($isAdmin)
-                    <p class="chat-msg">Review and reply to merchant support tickets.</p>
-                    <a class="btn" href="{{ route('support.index') }}#tickets">Open Tickets</a>
-                @else
-                    <p class="chat-msg">Hi {{ auth()->user()->name }}! How can we help you today?</p>
-                    <form method="POST" action="{{ route('support.store') }}">
-                        @csrf
-                        <input name="subject" maxlength="255" placeholder="Subject" aria-label="Subject" required>
-                        <textarea name="message" maxlength="5000" placeholder="Type your message" aria-label="Message" required></textarea>
-                        <button class="btn" type="submit">Send Message</button>
-                    </form>
-                    <a class="chat-link" href="{{ route('support.index') }}#tickets">View my tickets</a>
-                @endif
-            </div>
-        </section>
-        <button class="chat-fab" type="button" data-chat-toggle aria-label="Chat widget" title="Chat widget" aria-controls="chat-box" aria-expanded="false">
-            <svg class="chat-on" viewBox="0 0 800 800" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M400 26.2c-193.3 0-350 156.7-350 350 0 136.2 77.9 254.3 191.5 312.1 15.4 8.1 31.4 15.1 48.1 20.8l-16.5 63.5c-2 7.8 5.4 14.7 13 12.1l229.8-77.6c14.6-5.3 28.8-11.6 42.4-18.7C672 630.6 750 512.5 750 376.2c0-193.3-156.7-350-350-350zm211.1 510.7c-10.8 26.5-41.9 77.2-121.5 77.2-79.9 0-110.9-51-121.6-77.4-2.8-6.8 5-13.4 13.8-11.8 76.2 13.7 147.7 13 215.3.3 8.9-1.8 16.8 4.8 14 11.7z"/></svg>
-            <svg class="chat-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-        </button>
-    </div>
+    @php $supportWhatsapp = preg_replace('/\D+/', '', (string) config('services.support.whatsapp')); @endphp
+    <a class="whatsapp-fab" href="https://wa.me/{{ $supportWhatsapp }}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" title="WhatsApp">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16.02 3C9.4 3 4 8.28 4 14.78c0 2.07.55 4.08 1.6 5.84L4 29l8.58-1.57a12.3 12.3 0 0 0 3.44.5h.01c6.62 0 12.01-5.28 12.01-11.78C28.04 8.28 22.64 3 16.02 3zm0 22.86h-.01c-1.1 0-2.18-.3-3.12-.85l-.22-.13-5.03.93.94-4.8-.14-.23a9.66 9.66 0 0 1-1.52-5.2c0-5.38 4.47-9.76 9.97-9.76 5.49 0 9.96 4.38 9.96 9.76 0 5.39-4.47 9.76-9.83 9.76zm5.46-7.32c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.4-1.47-.88-.78-1.48-1.75-1.65-2.05-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.6-.91-2.19-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.01-1.04 2.47s1.06 2.86 1.21 3.06c.15.2 2.09 3.19 5.07 4.47.71.3 1.26.48 1.69.62.71.22 1.36.19 1.87.12.57-.08 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.42-.07-.12-.27-.2-.57-.35z"/></svg>
+    </a>
 @endif
 <script src="{{ asset('js/panel.js') }}?v=19"></script>
 @stack('scripts')

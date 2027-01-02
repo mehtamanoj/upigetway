@@ -35,4 +35,8 @@ return [
         ],
     ],
 
+    'support' => [
+        'whatsapp' => env('SUPPORT_WHATSAPP', '919999999999'),
+    ],
+
 ];

@@ -21,6 +21,15 @@
         </div>
     </section>
 
+    @php $supportWhatsapp = preg_replace('/\D+/', '', (string) config('services.support.whatsapp')); @endphp
+    <section class="card contact-card">
+        <div class="contact-icon"><img src="{{ asset('images/support/whatsapp.svg') }}" alt="WhatsApp"></div>
+        <div class="contact-copy">
+            <p>Feel free to get in touch with us via WhatsApp.</p>
+            <a href="https://wa.me/{{ $supportWhatsapp }}" target="_blank" rel="noopener noreferrer"><h5>{{ $supportWhatsapp }}</h5></a>
+        </div>
+    </section>
+
     <section class="card pay-report-card ticket-list" id="tickets" @unless ($ticketListOpen) hidden @endunless>
         <div class="card-head"><h2>Tickets</h2></div>
         <div class="card-body">

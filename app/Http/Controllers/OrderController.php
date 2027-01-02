@@ -19,7 +19,9 @@ class OrderController extends Controller
     {
         return ['order_id' => ['required', 'string', 'max:100', 'regex:/^[A-Za-z0-9_.-]+$/D'], 'amount' => Money::rules(),
             'customer_mobile' => ['required', 'digits:10'], 'customer_name' => ['nullable', 'string', 'max:255'],
+            'customer_email' => ['nullable', 'email', 'max:255'],
             'redirect_url' => ['nullable', 'url:http,https', 'max:2048'], 'remark1' => ['nullable', 'string', 'max:255'], 'remark2' => ['nullable', 'string', 'max:1000'],
+            'udf1' => ['nullable', 'string', 'max:25'], 'udf2' => ['nullable', 'string', 'max:25'], 'udf3' => ['nullable', 'string', 'max:25'],
             'route' => ['nullable', Rule::in(array_keys(config('payments.providers')))], 'gateway_id' => ['nullable', 'integer'], 'expiry_seconds' => ['nullable', 'integer', 'between:60,604800']];
     }
 

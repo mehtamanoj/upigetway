@@ -109,9 +109,7 @@
         @endif
     </main>
 @if ($order->status === 'PENDING')
-    @if ($redirectUrl)
-        <a class="cancel" href="{{ $redirectUrl }}{{ str_contains($redirectUrl, '?') ? '&' : '?' }}{{ http_build_query(['status' => 'CANCELLED', 'order_id' => $order->order_id]) }}"></a>
-    @endif
+    <a class="cancel" href="{{ $redirectUrl ? $redirectUrl.(str_contains($redirectUrl, '?') ? '&' : '?').http_build_query(['status' => 'CANCELLED', 'order_id' => $order->order_id]) : 'javascript:history.back()' }}">Cancel</a>
 <script>
     const statusUrl = @json(route('checkout.status', $link->link_token));
     const expiresAt = @json($expiresAt);

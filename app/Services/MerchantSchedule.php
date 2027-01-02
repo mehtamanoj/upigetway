@@ -280,10 +280,7 @@ class MerchantSchedule
             return false;
         }
         try {
-            $response = Http::asForm()->timeout(15)->post($callback, array_merge([
-                'status' => $order->status, 'order_id' => $order->order_id, 'customer_mobile' => $order->customer_mobile,
-                'amount' => $order->amount, 'utr' => $order->utr, 'remark1' => $order->remark1, 'remark2' => $order->remark2,
-            ], $order->gatewayShare()));
+            $response = Http::asForm()->timeout(15)->post($callback, $order->webhookPayload());
             if (! $response->successful()) throw new \RuntimeException('HTTP '.$response->status());
             DB::table('webhook_deliveries')->where('id', $delivery->id)->update(['delivered_at' => now(), 'last_error' => null, 'updated_at' => now()]);
             if (Schema::hasColumn('orders', 'webhook_sent')) DB::table('orders')->where('id', $order->id)->update(['webhook_sent' => 'yes']);

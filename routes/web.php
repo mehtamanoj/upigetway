@@ -42,6 +42,8 @@ Route::middleware(['auth', 'active', 'profile.complete'])->group(function () {
     Route::put('/account', [ProfileController::class, 'updateAccount'])->name('account.update');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profile/cancel-button', [ProfileController::class, 'cancelButton'])->name('profile.cancel');
+    Route::put('/profile/upi-apps', [ProfileController::class, 'upiApps'])->name('profile.upi-apps');
     Route::put('/profile/password', [ProfileController::class, 'password'])->name('profile.password');
     Route::post('/profile/token', [ProfileController::class, 'token'])->name('profile.token');
 

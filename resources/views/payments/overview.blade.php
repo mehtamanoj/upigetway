@@ -37,8 +37,9 @@
         </div>
     </form>
 
-    <section class="txn-metrics is-three">
+    <section class="txn-metrics is-four">
         @include('partials.metric', ['icon' => 'amount', 'value' => $money($totalCollected), 'label' => 'Amount Collected ('.$statusLabels[$status].')'])
+        @include('partials.metric', ['icon' => 'success', 'value' => $totalTransactions, 'label' => $statusLabels[$status].' Transaction'])
         @include('partials.metric', ['icon' => 'store', 'value' => $rows->count(), 'label' => 'Merchants'])
         @include('partials.metric', ['icon' => 'date', 'value' => $fromLabel === $toLabel ? $fromLabel : $fromLabel.' to '.$toLabel, 'label' => 'Date Range'])
     </section>
@@ -60,6 +61,7 @@
                                 <th>VPA</th>
                                 <th class="col-status">Merchant Status</th>
                                 <th>Amount Collected</th>
+                                <th>{{ $statusLabels[$status] }} Transaction</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -72,6 +74,7 @@
                                 <td>{{ $row->vpa }}</td>
                                 <td><span class="badge {{ $row->enabled ? 'Open' : 'Closed' }}">{{ $row->enabled ? 'Enabled' : 'Disabled' }}</span></td>
                                 <td>{{ $money($row->amount) }}</td>
+                                <td>{{ $row->txn_count }}</td>
                             </tr>
                         @endforeach
                         </tbody>
@@ -79,6 +82,7 @@
                             <tr>
                                 <th colspan="{{ $admin ? 6 : 5 }}">Total</th>
                                 <th>{{ $money($totalCollected) }}</th>
+                                <th>{{ $totalTransactions }}</th>
                             </tr>
                         </tfoot>
                     </table>

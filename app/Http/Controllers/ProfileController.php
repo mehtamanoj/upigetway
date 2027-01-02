@@ -8,6 +8,27 @@ use Illuminate\Validation\Rules\Password;
 class ProfileController extends Controller
 {
     public function edit() { return view('profile'); }
+    public function cancelButton(Request $request)
+    {
+        abort_if($request->user()->isAdmin(), 404);
+        $request->user()->update([
+            'hide_cancel_button' => $request->boolean('hide_cancel_button'),
+        ]);
+
+        return back()->with('payment_setting_alert', true);
+    }
+
+    public function upiApps(Request $request)
+    {
+        abort_if($request->user()->isAdmin(), 404);
+        $visibility = [];
+        foreach (array_keys(\App\Models\User::upiApps()) as $app) {
+            $visibility[$app] = ! $request->boolean('hide_apps.'.$app);
+        }
+        $request->user()->update(['upi_app_visibility' => $visibility]);
+
+        return back()->with('payment_setting_alert', true);
+    }
     public function account() { return view('account'); }
     public function updateAccount(Request $request)
     {
@@ -55,7 +76,7 @@ class ProfileController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($request->user()->id)],
             'company' => ['nullable', 'string', 'max:255'], 'location' => ['nullable', 'string', 'max:255'],
-            'callback_url' => ['nullable', 'url:https', 'max:2048'],
+            'callback_url' => ['nullable', 'url:http,https', 'max:2048'],
             'redirect_url' => ['nullable', 'url:http,https', 'max:2048'],
             'payment_theme' => ['required', Rule::in(['theme_default', 'theme_1', 'theme_2', 'theme_3'])],
         ]);

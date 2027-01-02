@@ -58,6 +58,7 @@ class PaymentOverviewController extends Controller
             'status' => $status,
             'rows' => $rows,
             'totalCollected' => $rows->sum('amount'),
+            'totalTransactions' => $rows->sum('txn_count'),
             'admin' => $admin,
         ]);
     }

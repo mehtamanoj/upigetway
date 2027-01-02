@@ -224,7 +224,7 @@ JAVA;
                 <div>Chat with our experts now and get instant assistance selecting the best API version for your integration needs.</div>
             </div>
             <div class="api-banner-action">
-                <a class="btn api-help-btn" href="{{ route('support.index') }}">
+                <a class="btn api-help-btn" href="https://wa.me/{{ preg_replace('/\D+/', '', (string) config('services.support.whatsapp')) }}" target="_blank" rel="noopener noreferrer">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
                     Let's Chat
                 </a>
@@ -266,42 +266,65 @@ JAVA;
             <div class="api-field">
                 <label for="status_url">URL</label>
                 <input id="status_url" type="text" readonly value="{{ $statusUrl }}" onclick="this.select()">
-                <small>Use the same order_id that you sent in the Create Order request.</small>
+                <small>API is Rate limited to 500 req/min.</small>
             </div>
             <div class="api-field">
                 <label for="status_post">Post Data (JSON)</label>
                 <textarea id="status_post" rows="7" readonly>{
-  "user_token": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
-  "order_id": "1234567890"
+  "key":"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
+  "client_txn_id":"3df12988091",
+  "txn_date":"27-02-2022"
 }</textarea>
             </div>
             <div class="api-response-grid">
                 <div>
                     <label for="status_ok">Success Response</label>
                     <textarea id="status_ok" rows="7" readonly>{
-  "status": "COMPLETED",
-  "message": "Transaction SUCCESS",
-  "result": {
-    "txnStatus": "COMPLETED",
-    "resultInfo": "Transaction SUCCESS",
-    "orderId": "1234567890",
-    "status": "SUCCESS",
-    "amount": "100.00",
-    "date": "2026-12-28 16:30:00",
-    "utr": "416802195610"
-  }
+    "status": true,
+    "msg": "Transaction found",
+    "data": {
+        "id": 66,
+        "customer_vpa": "",
+        "amount": 100,
+        "client_txn_id": "abcd1234",
+        "customer_name": "Jon Doe",
+        "customer_email": "jondoe@gmail.com",
+        "customer_mobile": "9876543210",
+        "p_info": "Product Name",
+        "upi_txn_id": "",
+        "status": "success",
+        "remark": "Transaction success",
+        "udf1": "user defined field 1",
+        "udf2": "user defined field 2",
+        "udf3": "user defined field 3",
+        "redirect_url": "http://google.com",
+        "txnAt": "2022-07-24",
+        "createdAt": "2022-07-24T09:32:23.000Z",
+        "Merchant": {
+            "name": "Merchant Name",
+            "upi_id": "Q1234XXXX@ybl"
+        }
+    }
 }</textarea>
                 </div>
                 <div>
                     <label for="status_fail">Fail Response</label>
                     <textarea id="status_fail" rows="7" readonly>{
-  "status": "COMPLETED",
-  "message": "Order not found",
-  "result": null
+    "status": false,
+    "msg": "Record not found",
+    "data": []
 }</textarea>
                 </div>
             </div>
         </section>
+
+        <div class="api-step">
+            <h5>Set Webhook</h5>
+            <p>To automatically receive the response for the order status, set up a webhook.</p>
+            <a class="btn api-webhook-btn" href="{{ route('developers') }}">Set Webhook</a>
+        </div>
+
+        @include('developers.plugin-banner')
 
         <div class="api-step">
             <h5>Google Pay credit SMS</h5>
@@ -322,14 +345,6 @@ JAVA;
                 <small>List stored credits with GET or POST {{ url('/api/instance/verify/google-pay') }}.</small>
             </div>
         </section>
-
-        <div class="api-step">
-            <h5>Set Webhook</h5>
-            <p>To automatically receive the response for the order status, set up a webhook.</p>
-            <a class="btn api-webhook-btn" href="{{ route('developers') }}">Set Webhook</a>
-        </div>
-
-        @include('developers.plugin-banner')
     </div>
 
     <div class="api-docs-detail" data-docs="popup-docs">
